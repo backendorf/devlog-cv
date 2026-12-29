@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Timeline</title>
+    <link rel="icon" href="pub/img/favicon.png">
+
+    <link rel="preload" href="./pub/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+    <link rel="stylesheet" href="./pub/css/tailwind.css">
+    <script defer src="./pub/js/alpine.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        dialog::backdrop { background: rgba(15, 23, 42, 0.7); }
+    </style>
+</head>
+
+<body class="bg-white font-sans text-[15px] text-slate-800 antialiased" x-data="timelineApp">
+    <p class="no-print" style="margin:0;padding:10px 24px;background:#1d2f7c;color:#fff;font-size:14px;text-align:center">Demo do DEVLOG, com pessoa e projetos fictícios. <a href="../" style="text-decoration:underline">Conhecer o projeto</a></p>
+    <div x-cloak class="max-w-3xl mx-auto px-6 py-10">
+        <div>
+        <nav class="flex items-center justify-between text-sm mb-12">
+            <a :href="backHref" class="text-slate-600 hover:text-slate-900 underline underline-offset-4" x-text="t('back_to_cv')"></a>
+            <div class="flex gap-3">
+                <button @click="switchLanguage('pt')" :class="language === 'pt' ? 'text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900'">PT</button>
+                <button @click="switchLanguage('en')" :class="language === 'en' ? 'text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900'">EN</button>
+            </div>
+        </nav>
+
+        <header class="mb-10">
+            <h1 class="text-3xl font-semibold text-slate-900 tracking-tight mb-2" x-text="t('title')"></h1>
+            <p class="text-slate-600" x-text="t('subtitle')"></p>
+            <p class="text-xs text-slate-500 mt-2" x-text="t('ai_note')"></p>
+        </header>
+
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm border-b border-slate-200 pb-4 mb-8">
+            <template x-for="f in filters" :key="f">
+                <button x-show="f === 'all' || source(f).some(ev => f === 'personal' || ev.type === f)" @click="filter = f"
+                    :class="filter === f ? 'text-slate-900 font-semibold underline underline-offset-8' : 'text-slate-500 hover:text-slate-900'">
+                    <svg x-show="f !== 'all' && f !== 'personal'" class="inline-block align-middle w-3.5 h-3.5 mr-1 -mt-0.5" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" :stroke="typeColor(f)" aria-hidden="true"><path :d="typeIcon(f)"/></svg>
+                    <span x-text="t('filter_' + f)"></span>
+                    <span class="text-slate-400 font-normal" x-text="'(' + count(f) + ')'"></span>
+                </button>
+            </template>
+            <label class="ml-auto flex items-center gap-2 text-slate-500">
+                <span x-text="t('skill')"></span>
+                <select x-model="skillFilter" class="border border-slate-300 rounded px-2 py-1 text-slate-800 bg-white">
+                    <option value="" x-text="t('all_skills')"></option>
+                    <template x-for="s in usedSkills" :key="s.id">
+                        <option :value="s.id" x-text="s.name[language]"></option>
+                    </template>
+                </select>
+            </label>
+        </div>
+
+        <p x-show="loading" class="text-slate-500" x-text="t('loading')"></p>
+        <p x-cloak x-show="error" class="text-red-700" x-text="t('error')"></p>
+        <p x-cloak x-show="!loading && !error && visibleEvents.length === 0" class="text-slate-500" x-text="t('empty')"></p>
+
+        </div>
+
+        <!-- Mostrador de anos: todos os anos um abaixo do outro (no celular, lado a lado na faixa fixa do topo), com o ano da leitura em destaque e o mês acima dele. Clicar num ano leva até ele. -->
+        <div x-cloak x-show="current" class="xl:hidden sticky top-0 z-10 -mx-6 px-6 py-2 bg-white border-b border-slate-100 flex items-baseline gap-3 text-sm tabular-nums">
+            <nav x-ref="yearStrip" class="flex gap-4 overflow-x-auto" :aria-label="t('years')">
+                <template x-for="group in groupedEvents" :key="group.year">
+                    <button type="button" @click="goToYear(group.year)" :data-year="group.year" class="shrink-0"
+                        :class="group.year === currentYear ? 'font-semibold text-slate-900 text-base' : 'text-slate-500'"
+                        :style="group.year === currentYear ? '' : 'opacity:' + [1, 0.7, 0.45, 0.25][Math.min(Math.abs(groupedEvents.findIndex(g => g.year === group.year) - dialIndex), 3)]"
+                        :aria-current="group.year === currentYear ? 'true' : null"><span x-show="group.year === currentYear && currentMonth" class="font-normal text-slate-500 capitalize mr-1" x-text="currentMonth" aria-hidden="true"></span><span x-text="group.year"></span></button>
+                </template>
+            </nav>
+        </div>
+        <div>
+        <aside class="hidden xl:block fixed left-8 top-1/2 -translate-y-1/2 origin-left scale-[0.6] min-[1400px]:scale-[0.8] 2xl:scale-100 w-[22rem] z-10">
+            <!-- Mostrador em duas colunas, ano e mês: o da leitura fica grande no centro; os outros diminuem e somem com a distância. -->
+            <div x-cloak x-show="current" class="h-[35rem] overflow-hidden grid grid-cols-[11.5rem_1fr] gap-5">
+                <nav :aria-label="t('years')">
+                    <ol class="tabular-nums transition-transform duration-300 ease-out" :style="'transform: translateY(' + dialOffset(dialIndex) + 'rem)'">
+                        <template x-for="(group, i) in groupedEvents" :key="group.year">
+                            <li class="h-20 flex items-center">
+                                <button type="button" @click="goToYear(group.year)" class="text-left leading-none tracking-tight transition-all duration-300 ease-out hover:opacity-100"
+                                    :style="dialStyle(i, dialIndex, [4.5, 2.5, 1.875, 1.5])" :aria-current="group.year === currentYear ? 'true' : null" x-text="group.year"></button>
+                            </li>
+                        </template>
+                    </ol>
+                </nav>
+                <nav :aria-label="t('months')">
+                    <ol class="transition-transform duration-300 ease-out" :style="'transform: translateY(' + dialOffset(monthIndex) + 'rem)'">
+                        <template x-for="(month, i) in dialMonths" :key="month">
+                            <li class="h-20 flex items-center">
+                                <button type="button" @click="goToMonth(month)" class="text-left leading-none uppercase transition-all duration-300 ease-out hover:opacity-100"
+                                    :style="dialStyle(i, monthIndex, [1.25, 1, 0.875, 0.8125], true)" :aria-current="month === currentMonthKey ? 'true' : null" x-text="monthName(month)"></button>
+                            </li>
+                        </template>
+                    </ol>
+                </nav>
+            </div>
+        </aside>
+        <div>
+        <template x-for="group in groupedEvents" :key="group.year">
+            <section class="mb-10 scroll-mt-12" :id="'ano-' + group.year">
+                <h2 class="text-sm font-semibold text-slate-400 tracking-wide mb-4" x-text="group.year"></h2>
+                <ol class="border-l border-slate-200">
+                    <template x-for="ev in group.events" :key="ev.id">
+                        <li class="relative pl-8 pb-6 last:pb-0 scroll-mt-12" :data-ev-date="ev.date" :data-ev-precision="ev.precision">
+                            <span class="absolute -left-[11px] -top-[2px] w-[22px] h-[22px] rounded-full bg-white border flex items-center justify-center" :style="{ borderColor: typeColor(ev.type) }" aria-hidden="true"><svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" :stroke="typeColor(ev.type)"><path :d="typeIcon(ev.type)"/></svg></span>
+                            <div class="flex flex-wrap items-baseline gap-x-3 text-xs text-slate-500 mb-0.5">
+                                <time :datetime="ev.date" x-text="formatDate(ev)"></time>
+                                <span class="uppercase tracking-wider text-[11px]" :class="ev.type === 'course' ? 'font-medium' : 'font-semibold'" :style="{ color: typeColor(ev.type) }" x-text="t('type_' + ev.type)"></span>
+                                <span x-show="ev.issuer" x-text="ev.issuer"></span>
+                                <span x-show="ev.hours" x-text="ev.hours + ' h'"></span>
+                            </div>
+                            <h3 x-show="!ev.parts" class="text-slate-900 leading-snug" :class="ev.type === 'course' ? 'font-normal' : 'font-semibold'">
+                                <a x-show="ev.link" :href="ev.link" target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4"
+                                    :title="linkLabel(ev)"><span x-text="ev.title[language]"></span><svg class="inline-block w-3.5 h-3.5 ml-1.5 -mt-0.5 text-slate-400" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" :aria-label="linkLabel(ev)"><path x-show="verifiable(ev)" d="M8 1.5l1.6 1.2 2-.1.6 1.9 1.6 1.2-.6 1.9.6 1.9-1.6 1.2-.6 1.9-2-.1L8 14.5l-1.6-1.2-2 .1-.6-1.9-1.6-1.2.6-1.9-.6-1.9 1.6-1.2.6-1.9 2 .1z M5.8 8.2l1.5 1.5 2.9-3"/><path x-show="!verifiable(ev)" d="M9.5 2.5h4v4 M13.5 2.5L7 9 M11.5 9.5v3.5a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5h3.5"/></svg></a>
+                                <button x-show="!ev.link && ev.image" type="button" @click="openImage(ev)" class="text-left hover:underline underline-offset-4" :class="ev.type === 'course' ? 'font-normal' : 'font-semibold'"
+                                    :title="t('view_certificate')"><span x-text="ev.title[language]"></span><svg class="inline-block w-3.5 h-3.5 ml-1.5 -mt-0.5 text-slate-400" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" :aria-label="t('view_certificate')"><path d="M2.5 3.5h11v9h-11z M2.5 10.5l3.2-3 2.6 2.4 1.7-1.5 3.5 3.1 M10.5 6.2a.7.7 0 1 0 0 .1"/></svg></button>
+                                <span x-show="!ev.link && !ev.image" x-text="ev.title[language]"></span>
+                            </h3>
+                            <ul x-show="ev.description" class="list-disc pl-4 text-sm text-slate-600 mt-1 space-y-0.5"><template x-for="(line, i) in lines(ev.description)" :key="i"><li x-text="line"></li></template></ul>
+                            <template x-if="ev.parts">
+                                <div class="space-y-3 mt-1">
+                                    <template x-for="part in ev.parts" :key="part.name">
+                                        <div>
+                                            <h3 class="text-slate-900 leading-snug font-semibold"><span x-text="part.name"></span><span x-show="part.personal" class="ml-2 whitespace-nowrap text-[11px] font-medium uppercase tracking-wider text-slate-500" x-text="t('personal')"></span></h3>
+                                            <ul x-show="part.text" class="list-disc pl-4 text-sm text-slate-600 mt-0.5 space-y-0.5"><template x-for="(line, i) in lines(part.text)" :key="i"><li x-text="line"></li></template></ul>
+                                            <p x-show="part.skills && part.skills.length" class="text-xs text-slate-500 mt-1" x-text="skillNames(part)"></p>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <p x-show="ev.skills && ev.skills.length && !ev.skillsByPart" class="text-xs text-slate-500 mt-1" x-text="skillNames(ev)"></p>
+                            <p x-show="ev.new_skills && ev.new_skills.length" class="text-xs text-slate-500 mt-0.5" x-text="t('new_skills') + ': ' + skillNames({ skills: ev.new_skills })"></p>
+                            <p x-show="ev.credential_id && !ev.link" class="mt-2 text-xs text-slate-500" x-text="t('credential') + ': ' + ev.credential_id"></p>
+                        </li>
+                    </template>
+                </ol>
+            </section>
+        </template>
+        </div>
+        </div>
+    </div>
+
+    <dialog x-ref="imageDialog" class="m-auto p-0 rounded max-w-3xl w-[92vw]" @click.self="$refs.imageDialog.close()">
+        <figure class="bg-white">
+            <img :src="dialogImage" :alt="dialogTitle" loading="lazy" class="block mx-auto max-w-full max-h-[80vh] w-auto h-auto">
+            <figcaption class="flex justify-between items-center gap-4 p-3 text-sm text-slate-700">
+                <span x-text="dialogTitle"></span>
+                <button type="button" class="underline underline-offset-4" @click="$refs.imageDialog.close()" x-text="t('close')"></button>
+            </figcaption>
+        </figure>
+    </dialog>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            const LANG_KEY = 'lang';
+
+            Alpine.data('timelineApp', () => ({
+                language: 'en',
+                backHref: 'index.html',
+                events: [],
+                personalEvents: [],
+                skills: {},
+                loading: true,
+                error: false,
+                filter: 'all',
+                skillFilter: '',
+                filters: ['all', 'career', 'work', 'personal', 'certificate', 'course', 'event', 'video'],
+                dialogImage: '',
+                current: null,
+                dialogTitle: '',
+                translations: {
+                    pt: {
+                        back_to_cv: 'Voltar ao CV', document_title: 'Timeline',
+                        title: 'Timeline', subtitle: 'Marcos de carreira, trabalho mês a mês, certificações, cursos e vídeos.',
+                        years: 'Anos', months: 'Meses', ai_note: 'Os resumos de trabalho mensal são gerados por IA a partir dos meus commits e PRs no GitHub e no GitLab; períodos em repositórios aos quais não tenho mais acesso não aparecem.',
+                        filter_all: 'Tudo', filter_career: 'Carreira', filter_work: 'Trabalho mensal', filter_personal: 'Projetos pessoais', filter_certificate: 'Certificações', filter_course: 'Cursos', filter_event: 'Eventos', filter_video: 'Vídeos',
+                        type_career: 'Carreira', type_work: 'Trabalho no mês', new_skills: 'Skills novas', personal: 'Projeto pessoal', type_certificate: 'Certificação', type_course: 'Curso', type_event: 'Evento', type_video: 'Vídeo',
+                        skill: 'Skill', all_skills: 'Todas',
+                        view_certificate: 'Ver certificado', verify: 'Verificar credencial', open_link: 'Abrir link', credential: 'Credencial', close: 'Fechar',
+                        loading: 'Carregando...', error: 'Não foi possível carregar a timeline.', empty: 'Nenhum item para este filtro.'
+                    },
+                    en: {
+                        back_to_cv: 'Back to CV', document_title: 'Timeline',
+                        title: 'Timeline', subtitle: 'Career milestones, month-by-month work, certifications, courses and videos.',
+                        years: 'Years', months: 'Months', ai_note: 'Monthly work summaries are generated by AI from my commits and pull requests on GitHub and GitLab; periods in repositories I can no longer access are not shown.',
+                        filter_all: 'All', filter_career: 'Career', filter_work: 'Monthly work', filter_personal: 'Personal projects', filter_certificate: 'Certifications', filter_course: 'Courses', filter_event: 'Events', filter_video: 'Videos',
+                        type_career: 'Career', type_work: 'Work in the month', new_skills: 'New skills', personal: 'Personal project', type_certificate: 'Certification', type_course: 'Course', type_event: 'Event', type_video: 'Video',
+                        skill: 'Skill', all_skills: 'All',
+                        view_certificate: 'View certificate', verify: 'Verify credential', open_link: 'Open link', credential: 'Credential', close: 'Close',
+                        loading: 'Loading...', error: 'Could not load the timeline.', empty: 'No items for this filter.'
+                    }
+                },
+                // "Projetos pessoais" não é um tipo de item: é o trabalho do mês só com os projetos pessoais.
+                source(f) {
+                    return f === 'personal' ? this.personalEvents : this.events;
+                },
+                personalOnly(ev) {
+                    const parts = (ev.parts || []).filter(part => part.personal);
+                    if (!parts.length) return null;
+                    const skills = [...new Set(parts.flatMap(part => part.skills))];
+                    // A nota e as skills novas são do mês inteiro: a nota sai e ficam só as skills destes projetos.
+                    return { ...ev, id: ev.id + '-personal', parts, skills, description: null, new_skills: (ev.new_skills || []).filter(id => skills.includes(id)) };
+                },
+                matches(ev, typeFilter) {
+                    if (typeFilter !== 'all' && typeFilter !== 'personal' && ev.type !== typeFilter) return false;
+                    if (this.skillFilter && !(ev.skills || []).includes(this.skillFilter)) return false;
+                    return true;
+                },
+                get visibleEvents() {
+                    return this.source(this.filter).filter(ev => this.matches(ev, this.filter));
+                },
+                get groupedEvents() {
+                    const groups = [];
+                    for (const ev of this.visibleEvents) {
+                        const year = ev.date.slice(0, 4);
+                        if (!groups.length || groups[groups.length - 1].year !== year) groups.push({ year, events: [] });
+                        groups[groups.length - 1].events.push(ev);
+                    }
+                    return groups;
+                },
+                get usedSkills() {
+                    const used = new Set(this.events.flatMap(ev => ev.skills || []));
+                    return [...used].filter(id => this.skills[id])
+                        .map(id => this.skills[id])
+                        .sort((a, b) => a.name[this.language].localeCompare(b.name[this.language]));
+                },
+                // Categorias: um ícone funcional e uma cor sóbria por tipo, só no marcador e no rótulo
+                // (carreira quase preto maleta, trabalho azul código, certificação verde selo,
+                // curso cinza livro). Título e texto ficam neutros. Os filtros servem de legenda.
+                typeColor(type) {
+                    const colors = { career: '#0f172a', work: '#2a5ea8', certificate: '#2e7d40', course: '#64748b', event: '#7a4f9a', video: '#a3442f' };
+                    return colors[type] || colors.course;
+                },
+                typeIcon(type) {
+                    const icons = {
+                        career: 'M2.5 5.5h11v8h-11z M6 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5 M2.5 9.5h11',
+                        work: 'M5.5 4.5L2 8l3.5 3.5 M10.5 4.5L14 8l-3.5 3.5 M9 3l-2 10',
+                        certificate: 'M8 1.5a3.75 3.75 0 1 1 0 7.5a3.75 3.75 0 1 1 0-7.5z M5.6 8.3L4.8 14.5 8 12.8l3.2 1.7-.8-6.2',
+                        course: 'M8 4.5C6.8 3.5 4.8 3 2.5 3v9.5c2.3 0 4.3.5 5.5 1.5 1.2-1 3.2-1.5 5.5-1.5V3c-2.3 0-4.3.5-5.5 1.5z M8 4.5V14',
+                        event: 'M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3',
+                        video: 'M1.5 3.5h13v9h-13z M6.5 5.8l4 2.2-4 2.2z'
+                    };
+                    return icons[type] || icons.course;
+                },
+                count(f) {
+                    return this.source(f).filter(ev => this.matches(ev, f)).length;
+                },
+                // Detalhes sempre em lista (decidido pelo autor em 2026-12-23): cada frase do texto vira um item.
+                lines(text) {
+                    const s = text ? (text[this.language] || '') : '';
+                    return s.split(/(?<=[.!?;])\s+(?=[A-ZÀ-ÖØ-Þ0-9"“(])/).map(x => x.trim()).filter(Boolean);
+                },
+                skillNames(ev) {
+                    return (ev.skills || []).map(id => this.skills[id] ? this.skills[id].name[this.language] : id).join(' · ');
+                },
+                // Itens com só o ano (ou só o mês) ficam no topo do seu período na ordem decrescente.
+                sortKey(ev) {
+                    if (ev.precision === 'year') return ev.date.slice(0, 4) + '-12-31';
+                    if (ev.precision === 'month') return ev.date.slice(0, 7) + '-31';
+                    return ev.date;
+                },
+                formatDate(ev) {
+                    // Sem dia na tela: a data completa só ordena os itens.
+                    const [y, m] = ev.date.split('-').map(Number);
+                    const locale = this.language === 'pt' ? 'pt-BR' : 'en-US';
+                    if (ev.precision === 'year') return String(y);
+                    return new Date(y, m - 1, 1).toLocaleDateString(locale, { month: 'short', year: 'numeric' });
+                },
+                // Item com link: o título vira o link. Certificado ou item com código de credencial
+                // leva o selo de "verificável"; os demais, a seta de link externo.
+                // Item no topo da leitura: o último cujo topo já passou de 30% da altura da janela.
+                updateCurrent() {
+                    const items = document.querySelectorAll('li[data-ev-date]');
+                    // Linha de leitura a 30% da janela; na última tela de rolagem ela desce aos poucos até o fim,
+                    // para os últimos itens também passarem pelo mostrador.
+                    const h = window.innerHeight, rest = document.documentElement.scrollHeight - (window.scrollY + h);
+                    const line = h * 0.3 + (rest < h ? (1 - rest / h) * h * 0.65 : 0);
+                    let cur = items[0] || null;
+                    for (const el of items) {
+                        if (el.getBoundingClientRect().top > line) break;
+                        cur = el;
+                    }
+                    // No fim da página os últimos itens nunca chegam à linha de leitura: o mostrador vai ao último.
+                    if (items.length && rest <= 24) cur = items[items.length - 1];
+                    this.current = cur ? { date: cur.dataset.evDate, precision: cur.dataset.evPrecision } : null;
+                },
+                get currentMonth() {
+                    if (!this.current || this.current.precision === 'year') return '';
+                    const [y, m] = this.current.date.split('-').map(Number);
+                    return new Date(y, m - 1, 1).toLocaleDateString(this.language === 'pt' ? 'pt-BR' : 'en-US', { month: 'long' });
+                },
+                // Mostrador de anos: todos os anos um abaixo do outro, o da leitura em destaque.
+                // Mostrador (referência do autor, 2026-12-23): 7 linhas,
+                // com o ano e o mês da leitura na linha do meio.
+                get dialIndex() {
+                    const i = this.groupedEvents.findIndex(g => g.year === this.currentYear);
+                    return i < 0 ? 0 : i;
+                },
+                // Meses como uma roda (autor, 2026-12-23): todos os meses, do mais recente ao mais antigo da
+                // timeline filtrada, sem pular de um ano para o outro (depois de janeiro vem dezembro do ano anterior).
+                get dialMonths() {
+                    const keys = this.groupedEvents.flatMap(g => g.events).map(ev => ev.date.slice(0, 7));
+                    if (!keys.length) return [];
+                    const newest = keys.reduce((a, b) => (a > b ? a : b));
+                    const oldest = keys.reduce((a, b) => (a < b ? a : b));
+                    const out = [];
+                    let [y, m] = newest.split('-').map(Number);
+                    for (let key = newest; key >= oldest; ) {
+                        out.push(key);
+                        m -= 1;
+                        if (m === 0) { m = 12; y -= 1; }
+                        key = y + '-' + String(m).padStart(2, '0');
+                    }
+                    return out;
+                },
+                // Item só com o ano fica no fim do ano, como na ordenação (sortKey): dezembro.
+                get currentMonthKey() {
+                    if (!this.current) return '';
+                    return this.current.precision === 'year' ? this.current.date.slice(0, 4) + '-12' : this.current.date.slice(0, 7);
+                },
+                get monthIndex() {
+                    const i = this.dialMonths.indexOf(this.currentMonthKey);
+                    return i < 0 ? -1 : i;
+                },
+                // Linhas de 5rem numa janela de 35rem (7 linhas): a do meio é a da leitura.
+                dialOffset(index) {
+                    return 15 - Math.max(index, 0) * 5;
+                },
+                // Anos grandes e fortes; meses sempre menores, em caixa alta espaçada. Os vizinhos esmaecem com a distância.
+                dialStyle(i, center, sizes, small) {
+                    const d = center < 0 ? 3 : Math.min(Math.abs(i - center), 3);
+                    const opacity = [1, 0.5, 0.28, 0.14][d];
+                    const color = d === 0 ? '#0f172a' : '#64748b';
+                    const weight = d === 0 ? (small ? 600 : 700) : (small ? 500 : 300);
+                    const tracking = small ? '0.12em' : (d === 0 ? '-0.04em' : '-0.02em');
+                    return `font-size:${sizes[d]}rem;opacity:${opacity};color:${color};font-weight:${weight};letter-spacing:${tracking}`;
+                },
+                monthName(key) {
+                    const [y, m] = key.split('-').map(Number);
+                    return new Date(y, m - 1, 1).toLocaleDateString(this.language === 'pt' ? 'pt-BR' : 'en-US', { month: 'long' });
+                },
+                // Mês sem item: vai ao primeiro item anterior a ele (a timeline é decrescente).
+                goToMonth(key) {
+                    const el = [...document.querySelectorAll('li[data-ev-date]')].find(li => li.dataset.evDate.slice(0, 7) <= key);
+                    if (el) el.scrollIntoView({ block: 'start' });
+                },
+                goToYear(year) {
+                    const el = document.getElementById('ano-' + year);
+                    if (el) el.scrollIntoView({ block: 'start' });
+                },
+                get currentYear() {
+                    return this.current ? this.current.date.slice(0, 4) : '';
+                },
+                verifiable(ev) {
+                    return ev.type === 'certificate' || Boolean(ev.credential_id);
+                },
+                linkLabel(ev) {
+                    return this.verifiable(ev) ? this.t('verify') : this.t('open_link');
+                },
+                openImage(ev) {
+                    this.dialogImage = ev.image;
+                    this.dialogTitle = ev.title[this.language];
+                    this.$refs.imageDialog.showModal();
+                },
+                async init() {
+                    this.language = localStorage.getItem(LANG_KEY) || (navigator.language.startsWith('pt') ? 'pt' : 'en');
+                    document.documentElement.lang = this.language === 'pt' ? 'pt-br' : 'en';
+                    document.title = this.t('document_title');
+                    // Link do CV abre a lista já filtrada (timeline.html#certificate).
+                    if (['certificate', 'course'].includes(location.hash.slice(1))) this.filter = location.hash.slice(1);
+
+                    const ref = document.referrer;
+                    if (ref && ref.includes('index.html')) this.backHref = ref;
+
+                    try {
+                        const [timelineRes, skillsRes] = await Promise.all([fetch('timeline.json', { cache: 'no-store' }), fetch('skills.json', { cache: 'no-store' })]);
+                        if (!timelineRes.ok || !skillsRes.ok) throw new Error('load');
+                        const timeline = await timelineRes.json();
+                        const skills = await skillsRes.json();
+                        this.skills = Object.fromEntries((skills.skills || []).map(s => [s.id, s]));
+                        const months = await this.loadMonths();
+                        this.events = (timeline.events || []).concat(months).sort((a, b) => this.sortKey(b).localeCompare(this.sortKey(a)));
+                        this.personalEvents = this.events.map(ev => this.personalOnly(ev)).filter(Boolean);
+                    } catch (e) {
+                        this.error = true;
+                    }
+                    this.loading = false;
+
+                    let ticking = false;
+                    window.addEventListener('scroll', () => {
+                        if (ticking) return;
+                        ticking = true;
+                        requestAnimationFrame(() => { ticking = false; this.updateCurrent(); });
+                    }, { passive: true });
+                    // Rolagem com inércia ou zoom pode parar alguns pixels antes do fim: recalcula quando a rolagem termina.
+                    window.addEventListener('scrollend', () => this.updateCurrent(), { passive: true });
+                    window.addEventListener('resize', () => this.updateCurrent());
+                    this.$watch('filter', () => this.$nextTick(() => this.updateCurrent()));
+                    this.$watch('current', () => this.$nextTick(() => {
+                        const strip = this.$refs.yearStrip, btn = strip && strip.querySelector('[data-year="' + this.currentYear + '"]');
+                        if (btn) strip.scrollLeft = btn.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + btn.offsetWidth / 2;
+                    }));
+                    this.$watch('skillFilter', () => this.$nextTick(() => this.updateCurrent()));
+                    this.$nextTick(() => this.updateCurrent());
+                },
+                // Resumos mensais públicos (monthly/): nomes públicos de projeto, skills, texto por projeto (IA) e nota do autor, sem contagens.
+                // Falha aqui não derruba a timeline.
+                async loadMonths() {
+                    try {
+                        const res = await fetch('monthly/index.json', { cache: 'no-store' });
+                        if (!res.ok) return [];
+                        const { months = [] } = await res.json();
+                        const data = await Promise.all(months.map(m => fetch(`monthly/${m}.json`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)));
+                        return data.filter(Boolean).map(m => ({
+                            id: 'month-' + m.month,
+                            date: m.month + '-01',
+                            precision: 'month',
+                            type: 'work',
+                            title: { pt: m.projects.join(' · '), en: m.projects.join(' · ') },
+                            // Cada projeto vira um bloco (nome, marca de pessoal e texto, se houver); a nota do autor
+                            // fica acima. Mês ainda sem texto por projeto mostra acima a frase antiga (summary).
+                            parts: m.projects.map(name => ({
+                                name,
+                                text: (m.project_summaries || {})[name] || null,
+                                personal: (m.personal_projects || []).includes(name),
+                                skills: (m.project_skills || {})[name] || []
+                            })),
+                            // Com skills por projeto, a lista agrupada do mês não aparece (continua valendo para o filtro).
+                            skillsByPart: !!m.project_skills,
+                            description: m.note && (m.note.pt || m.note.en) ? m.note
+                                : (!(m.project_summaries && Object.keys(m.project_summaries).length) && m.summary && (m.summary.pt || m.summary.en) ? m.summary : null),
+                            skills: m.skills,
+                            new_skills: m.new_skills
+                        }));
+                    } catch (e) {
+                        return [];
+                    }
+                },
+                switchLanguage(lang) {
+                    this.language = lang === 'pt' ? 'pt' : 'en';
+                    localStorage.setItem(LANG_KEY, this.language);
+                    document.documentElement.lang = this.language === 'pt' ? 'pt-br' : 'en';
+                    document.title = this.t('document_title');
+                },
+                t(key) {
+                    return this.translations[this.language][key] || key;
+                }
+            }));
+        });
+    </script>
+</body>
+
+</html>

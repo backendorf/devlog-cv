@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEVLOG: CV, portfólio, timeline e PDI para devs</title>
+<meta name="description" content="Modelo aberto que lê os seus commits e PRs, monta um relatório por mês e publica CV, portfólio e timeline em um site com senha.">
+<meta property="og:title" content="DEVLOG: CV, portfólio, timeline e PDI para devs">
+<meta property="og:description" content="Seu trabalho no GitHub, contado mês a mês. Você decide o que vai ao ar.">
+<link rel="icon" href="demo/pub/img/favicon.png">
+<link rel="preload" href="schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Schibsted; src: url(schibsted.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+:root { --ink: #14213d; --text: #42506b; --line: #d5dceb; --private: #1d2f7c; --on-private: #c9d3f7; --link: #2440b8; --gap: clamp(5rem, 11vw, 9rem); }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font: 400 1.0625rem/1.6 Schibsted, system-ui, sans-serif; color: var(--text); background: #fff; }
+.wrap { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3rem); }
+h1, h2, h3, b, dt { color: var(--ink); }
+h1 { font-size: clamp(2.6rem, 7.2vw, 5.75rem); line-height: 1; letter-spacing: -.035em; font-weight: 800; max-width: 13ch; text-wrap: balance; }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.1; letter-spacing: -.025em; font-weight: 750; max-width: 20ch; text-wrap: balance; }
+h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.01em; font-weight: 700; }
+p { max-width: 62ch; }
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid #f0a81c; outline-offset: 3px; }
+code { font: 500 .9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+section { margin-top: var(--gap); }
+.lead { font-size: 1.1875rem; margin-top: 1.25rem; }
+
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.5rem; }
+.top b { font-weight: 800; letter-spacing: -.02em; font-size: 1.2rem; }
+.top nav { display: flex; gap: 1.5rem; }
+.hero { padding-top: clamp(2.5rem, 7vw, 5.5rem); }
+.hero .lead { max-width: 54ch; margin-top: 1.75rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
+.button { background: var(--link); color: #fff; font-weight: 650; text-decoration: none; padding: .8rem 1.4rem; border-radius: .4rem; }
+.button:hover { background: var(--private); }
+
+/* A trava: o lado azul é privado, o branco vai ao ar. */
+.gate { display: grid; grid-template-columns: 1.15fr 1fr; margin-top: clamp(3rem, 6vw, 5rem); border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
+.gate > div { padding: clamp(1.5rem, 3vw, 2.5rem); }
+.gate .side { font-size: .95rem; margin-top: .4rem; }
+.private { background: var(--private); color: var(--on-private); }
+.private h2, .private h3, .private b { color: #fff; }
+.gate h2 { font-size: 1.5rem; max-width: none; }
+.repo { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1.25rem; padding-block: 1.1rem; border-top: 1px solid #4457a8; cursor: pointer; }
+.repo:first-of-type { margin-top: 1.5rem; }
+.repo b { font-weight: 650; overflow-wrap: anywhere; }
+.repo span { grid-column: 1; font-size: .95rem; }
+.repo input { appearance: none; grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 3.1rem; height: 1.75rem; border-radius: 1rem; border: 2px solid #8fa0e6; position: relative; cursor: pointer; transition: background .15s; }
+.repo input::after { content: ""; position: absolute; inset: .2rem auto .2rem .22rem; aspect-ratio: 1; border-radius: 50%; background: #8fa0e6; transition: translate .15s; }
+.repo input:checked { background: #fff; border-color: #fff; }
+.repo input:checked::after { background: var(--private); translate: 1.3rem 0; }
+.public ul { list-style: none; padding: 0; margin-top: 1.5rem; }
+.public li { border-top: 1px solid var(--line); padding-block: 1.1rem; }
+.public li p { font-size: .95rem; }
+.none { display: none; border-top: 1px solid var(--line); padding-top: 1.1rem; margin-top: 1.5rem; }
+.gate:has(#r1:not(:checked)) .p1, .gate:has(#r2:not(:checked)) .p2, .gate:has(#r3:not(:checked)) .p3 { display: none; }
+.gate:not(:has(input:checked)) ul { display: none; }
+.gate:not(:has(input:checked)) .none { display: block; }
+
+.pages { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.5rem); margin-top: 3rem; }
+.pages a { color: inherit; text-decoration: none; }
+.pages a:hover h3 { text-decoration: underline; }
+.pages img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; margin-bottom: 1.1rem; }
+.pages > :nth-child(1) { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr; gap: inherit; align-items: end; }
+.pages > :nth-child(1) img { margin: 0; }
+.pages > :nth-child(n+2) { grid-column: span 6; }
+
+.month { display: grid; grid-template-columns: 1fr 1.6fr; gap: 2rem clamp(2rem, 6vw, 6rem); }
+.month ol { padding-left: 1.6rem; }
+.month li { padding-left: .6rem; padding-bottom: 1.75rem; }
+.month li::marker { color: var(--ink); font-weight: 750; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem clamp(2rem, 6vw, 6rem); margin-top: 2.5rem; }
+.tools dt { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+.tools dd { margin: .35rem 0 0; max-width: 52ch; }
+
+.start { background: var(--private); color: var(--on-private); padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.start h2 { color: #fff; }
+.start a { color: #fff; }
+.start .button { background: #fff; color: var(--private); }
+.start .button:hover { background: var(--on-private); }
+.start ul { margin-top: 1.5rem; padding-left: 1.2rem; }
+.start li { padding-block: .2rem; }
+footer { padding-block: 2rem; font-size: .95rem; }
+
+@media (max-width: 48rem) {
+  .gate, .month, .tools { grid-template-columns: 1fr; }
+  .pages > :nth-child(1) { display: block; }
+  .pages > :nth-child(1) img { margin-bottom: 1.1rem; }
+  .pages > :nth-child(n) { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <b>DEVLOG</b>
+  <nav><a href="demo/">Demo</a><a href="https://github.com/backendorf/devlog-cv">GitHub</a></nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>Seu trabalho no GitHub, contado mês a mês</h1>
+    <p class="lead">O DEVLOG lê os seus commits e PRs, monta um relatório por mês e publica CV, portfólio e timeline em um site com senha. É um modelo aberto, que roda no GitHub e na Cloudflare, sem instalar nada.</p>
+    <div class="actions">
+      <a class="button" href="demo/">Abrir a demo</a>
+      <a href="#comecar">Criar o meu</a>
+    </div>
+
+    <div class="gate">
+      <div class="private">
+        <h2>Relatório privado</h2>
+        <p class="side">Tudo o que você fez em novembro. Ligue ou desligue um projeto para ver o que muda no site.</p>
+        <label class="repo"><b>acme/pedidos-api</b><span>Publicação automatizada e testes</span><input type="checkbox" id="r1" checked aria-label="Mostrar acme/pedidos-api no site"></label>
+        <label class="repo"><b>acme/loja-aurora</b><span>Filtros de busca e carrinho</span><input type="checkbox" id="r2" checked aria-label="Mostrar acme/loja-aurora no site"></label>
+        <label class="repo"><b>cliente-b/painel-interno</b><span>Mapa de entregas do dia</span><input type="checkbox" id="r3" aria-label="Mostrar cliente-b/painel-interno no site"></label>
+      </div>
+      <div class="public">
+        <h2>No seu site</h2>
+        <p class="side">Só o que você liberou, com o nome que você escolheu.</p>
+        <ul>
+          <li class="p1"><h3>API de Pedidos</h3><p>Publicação automatizada, com testes antes de cada versão.</p></li>
+          <li class="p2"><h3>Loja Aurora</h3><p>Filtros de busca por categoria e preço. Ajustes no carrinho para telas pequenas.</p></li>
+          <li class="p3"><h3>Painel de Entregas</h3><p>Mapa com as entregas do dia.</p></li>
+        </ul>
+        <p class="none">Nada de novembro aparece no site. O relatório continua guardado para você.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <h2>Três páginas, os mesmos dados</h2>
+    <div class="pages">
+      <a href="demo/timeline.html"><img src="img/timeline.webp" width="1440" height="900" alt="Timeline da demo, com o trabalho de cada mês, certificações e cursos" loading="lazy"><div><h3>Timeline</h3><p>Trabalho de cada mês, carreira, cursos e certificações, com filtro por tipo e por skill.</p></div></a>
+      <a href="demo/"><img src="img/cv.webp" width="1440" height="900" alt="CV da demo" loading="lazy"><h3>CV</h3><p>Em português e inglês, com PDF que os sistemas de recrutamento conseguem ler.</p></a>
+      <a href="demo/portfolio.html"><img src="img/portfolio.webp" width="1440" height="900" alt="Portfólio da demo" loading="lazy"><h3>Portfólio</h3><p>Uma foto grande por projeto e o que você fez nele.</p></a>
+    </div>
+  </section>
+
+  <section class="wrap month">
+    <h2>O que acontece todo dia 1</h2>
+    <ol>
+      <li><h3>Coleta</h3><p>O GitHub Actions lê os seus commits, PRs e revisões do mês anterior, com tokens que só leem.</p></li>
+      <li><h3>Relatório</h3><p>O Gemini agrupa as entregas por projeto. As contagens vêm de script, e o que a IA inventar é descartado.</p></li>
+      <li><h3>Revisão</h3><p>O resultado chega como um pull request no seu repositório privado. Você lê, corrige e aprova.</p></li>
+      <li><h3>Publicação</h3><p>Depois do merge, a Cloudflare atualiza o site. Sem a sua aprovação, nada muda.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap">
+    <h2>Também ajuda entre um mês e outro</h2>
+    <dl class="tools">
+      <div><dt>CV para uma vaga</dt><dd>Cole a descrição e receba um PDF com o seu CV reordenado para ela. A IA só escolhe entre o que já existe; não escreve nada novo.</dd></div>
+      <div><dt>Comparação com a vaga</dt><dd>Cada requisito é comparado com o CV e com todo o seu histórico, citando de onde veio a resposta.</dd></div>
+      <div><dt>Autoavaliação semanal</dt><dd>Toda segunda, uma issue com o que você fez na semana e perguntas ligadas às suas metas do PDI (plano de desenvolvimento individual).</dd></div>
+      <div><dt>Senha no servidor</dt><dd>Quem não tem a senha não recebe nenhum dado: nem as páginas, nem os arquivos por trás delas.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap month">
+    <h2>O que você precisa saber antes</h2>
+    <div>
+      <p>O histórico de trabalho costuma vir de repositórios de clientes. Por isso, a sua cópia precisa ser privada, e a coleta se recusa a rodar em repositório público.</p>
+      <p style="margin-top:1rem">Para escrever os textos, títulos e descrições de PRs são enviados ao Gemini, sem e-mails, telefones e links. Colete só o que você tem autorização para usar.</p>
+    </div>
+  </section>
+
+  <section class="start" id="comecar">
+    <div class="wrap">
+      <h2>Crie o seu</h2>
+      <p class="lead">No repositório, clique em “Use this template” e escolha <b style="color:#fff">Private</b>. O README guia o resto, tudo pelo navegador.</p>
+      <ul>
+        <li>Uma conta no GitHub</li>
+        <li>Uma conta na Cloudflare, para publicar</li>
+        <li>Uma chave do Gemini, se quiser os textos e a parte de vagas</li>
+      </ul>
+      <div class="actions"><a class="button" href="https://github.com/backendorf/devlog-cv">Abrir o repositório</a><a href="demo/">Ver a demo antes</a></div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><p>Código aberto, licença MIT. Desenvolvido com apoio de agentes de IA, com direção e revisão humanas.</p></footer>
+</body>
+</html>

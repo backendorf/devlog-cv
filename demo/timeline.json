@@ -1,0 +1,92 @@
+{
+  "events": [
+    {
+      "id": "career-2023-03-horizonte",
+      "date": "2023-03-01",
+      "precision": "month",
+      "type": "career",
+      "title": {
+        "pt": "Início na Horizonte Software",
+        "en": "Joined Horizonte Software"
+      }
+    },
+    {
+      "id": "career-2020-02-farol",
+      "date": "2020-02-01",
+      "precision": "month",
+      "type": "career",
+      "title": {
+        "pt": "Início na Agência Farol",
+        "en": "Joined Agência Farol"
+      }
+    },
+    {
+      "id": "cert-2026-05-nuvem",
+      "date": "2026-05-10",
+      "type": "certificate",
+      "title": {
+        "pt": "Certificação em Nuvem (exemplo)",
+        "en": "Cloud Certification (sample)"
+      },
+      "issuer": "Instituto Exemplo",
+      "image": "pub/img/certs/cert-2026-05-nuvem.webp"
+    },
+    {
+      "id": "course-2026-03-ci",
+      "date": "2026-03-15",
+      "type": "course",
+      "title": {
+        "pt": "Integração contínua: testes e publicação",
+        "en": "Continuous integration: tests and releases"
+      },
+      "issuer": "Escola Exemplo",
+      "hours": 12,
+      "skills": [
+        "ci-cd",
+        "docker"
+      ]
+    },
+    {
+      "id": "course-2025-08-solid",
+      "date": "2025-08-20",
+      "type": "course",
+      "title": {
+        "pt": "Orientação a objetos: princípios SOLID",
+        "en": "Object orientation: SOLID principles"
+      },
+      "issuer": "Escola Exemplo",
+      "hours": 10,
+      "skills": [
+        "solid",
+        "oop"
+      ]
+    },
+    {
+      "id": "course-2024-10-laravel",
+      "date": "2024-10-05",
+      "type": "course",
+      "title": {
+        "pt": "Laravel: construindo uma API",
+        "en": "Laravel: building an API"
+      },
+      "issuer": "Escola Exemplo",
+      "show_in": [
+        "ats",
+        "timeline"
+      ],
+      "skills": [
+        "laravel"
+      ]
+    },
+    {
+      "id": "event-2025-11-encontro",
+      "date": "2025-11-08",
+      "type": "event",
+      "title": {
+        "pt": "Encontro de Desenvolvimento (exemplo)",
+        "en": "Developer Meetup (sample)"
+      },
+      "issuer": "Comunidade Exemplo"
+    }
+  ]
+}
