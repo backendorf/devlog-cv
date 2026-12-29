@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "i18n.schema.json",
+  "title": "Texto em português e inglês",
+  "type": "object",
+  "required": ["pt", "en"],
+  "properties": {
+    "pt": { "type": "string", "minLength": 1 },
+    "en": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": false
+}

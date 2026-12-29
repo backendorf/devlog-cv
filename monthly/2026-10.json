@@ -1,0 +1,25 @@
+{
+  "month": "2026-10",
+  "projects": [
+    "API de Pedidos"
+  ],
+  "skills": [
+    "laravel",
+    "php"
+  ],
+  "new_skills": [
+    "laravel"
+  ],
+  "project_skills": {
+    "API de Pedidos": [
+      "laravel",
+      "php"
+    ]
+  },
+  "project_summaries": {
+    "API de Pedidos": {
+      "pt": "Cancelamento de pedidos pela API, com aviso por e-mail enviado em fila.",
+      "en": "Order cancellation through the API, with e-mail notices sent by a queue."
+    }
+  }
+}

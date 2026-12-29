@@ -1,0 +1,7 @@
+# Cabeçalhos da Cloudflare Pages.
+# Reforça o robots.txt: o site é para compartilhamento privado, não para indexação.
+/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY

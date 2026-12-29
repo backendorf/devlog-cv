@@ -1,0 +1,14 @@
+{
+  "empresa-exemplo/loja-web": {
+    "project": "Loja Web",
+    "stack": ["magento", "hyva", "php"],
+    "publish": true,
+    "source": "empresa-exemplo"
+  },
+  "empresa-exemplo/api-pedidos": {
+    "project": "API de Pedidos",
+    "stack": ["laravel", "php"],
+    "publish": false,
+    "source": "empresa-exemplo"
+  }
+}

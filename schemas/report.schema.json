@@ -1,0 +1,445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "report.schema.json",
+  "title": "Relatório mensal privado (private/reports/AAAA-MM.json)",
+  "description": "Relatório privado. Sem links, números ou títulos de PR, nem mensagens de commit: qualquer campo extra reprova.",
+  "type": "object",
+  "required": [
+    "month",
+    "generated_at",
+    "backfill",
+    "sources",
+    "complete",
+    "ai",
+    "summary",
+    "projects",
+    "skills",
+    "new_skills",
+    "counts"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "properties": {
+        "small": {
+          "type": "integer"
+        },
+        "medium": {
+          "type": "integer"
+        },
+        "large": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "properties": {
+    "month": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}$"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "backfill": {
+      "type": "boolean"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "incomplete"
+            ]
+          },
+          "error": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project",
+          "listed",
+          "publish",
+          "deliveries",
+          "reviews",
+          "commits",
+          "additions",
+          "deletions",
+          "changed_files",
+          "comments_received",
+          "median_days_to_merge",
+          "size",
+          "skills"
+        ],
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "listed": {
+            "type": "boolean"
+          },
+          "publish": {
+            "type": "boolean"
+          },
+          "deliveries": {
+            "type": "integer"
+          },
+          "reviews": {
+            "type": "integer"
+          },
+          "additions": {
+            "type": "integer"
+          },
+          "deletions": {
+            "type": "integer"
+          },
+          "changed_files": {
+            "type": "integer"
+          },
+          "comments_received": {
+            "type": "integer"
+          },
+          "median_days_to_merge": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "size": {
+            "$ref": "#/$defs/size"
+          },
+          "commits": {
+            "type": "integer"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "themes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "kind",
+                "prs",
+                "commits",
+                "lines",
+                "detail",
+                "technical",
+                "skills"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "feature",
+                    "correcao",
+                    "refatoracao",
+                    "performance",
+                    "integracao",
+                    "infra",
+                    "teste",
+                    "manutencao",
+                    "outro"
+                  ]
+                },
+                "prs": {
+                  "type": "integer"
+                },
+                "commits": {
+                  "type": "integer"
+                },
+                "lines": {
+                  "type": "integer"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "technical": {
+                  "type": "string"
+                },
+                "skills": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "uncategorized": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "new_skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prs",
+        "reviews",
+        "commits",
+        "additions",
+        "deletions",
+        "median_days_to_merge"
+      ],
+      "properties": {
+        "prs": {
+          "type": "integer"
+        },
+        "reviews": {
+          "type": "integer"
+        },
+        "additions": {
+          "type": "integer"
+        },
+        "deletions": {
+          "type": "integer"
+        },
+        "median_days_to_merge": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "commits": {
+          "type": "integer"
+        },
+        "ignored_prs": {
+          "type": "integer"
+        },
+        "excluded_lines": {
+          "type": "integer"
+        },
+        "stale_prs": {
+          "type": "integer"
+        }
+      }
+    },
+    "highlights": {
+      "type": "string"
+    },
+    "learned": {
+      "type": "string"
+    },
+    "change": {
+      "type": "string"
+    },
+    "self_reviews": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weeks",
+        "answered",
+        "unanswered"
+      ],
+      "properties": {
+        "weeks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "week",
+              "issue",
+              "answered"
+            ],
+            "properties": {
+              "week": {
+                "type": "string"
+              },
+              "issue": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "answered": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "answered": {
+          "type": "integer"
+        },
+        "unanswered": {
+          "type": "integer"
+        }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "fallback": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "string"
+    },
+    "skill_candidates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      }
+    },
+    "collector_version": {
+      "type": "integer"
+    },
+    "pdi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decisions",
+        "goals",
+        "commitments"
+      ],
+      "description": "Respostas das autoavaliações (texto do autor, sem alteração), agrupadas por script.",
+      "properties": {
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "week",
+              "text"
+            ],
+            "properties": {
+              "week": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "week",
+              "goal",
+              "text"
+            ],
+            "properties": {
+              "week": {
+                "type": "string"
+              },
+              "goal": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "commitments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "week",
+              "text",
+              "followup"
+            ],
+            "properties": {
+              "week": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "followup": {
+                "enum": [
+                  "sim",
+                  "parcial",
+                  "não",
+                  "respondido",
+                  "sem resposta"
+                ]
+              },
+              "followup_text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

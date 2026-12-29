@@ -1,0 +1,130 @@
+/* Design system do site (CV, portfólio e timeline). Direção sóbria: docs/conteudo-e-visual.md.
+   Base: Inter, cinzas slate, rótulos em caixa alta espaçada, detalhes sempre em lista. */
+
+/* Rótulo pequeno em caixa alta espaçada (tipo do item na timeline, grupos de skills, selos). */
+.ds-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.cv-section {
+    margin-top: 2.5rem;
+}
+
+.cv-section > h2 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.prose-text p + p {
+    margin-top: 0.75rem;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 14mm 16mm;
+    }
+
+    :root {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        font-size: 10.5pt !important;
+        line-height: 1.45 !important;
+        background: white !important;
+    }
+
+    .cv {
+        max-width: none !important;
+        padding: 0 !important;
+    }
+
+    .cv-section {
+        margin-top: 1.1rem !important;
+    }
+
+    .cv-section > h2 {
+        margin-bottom: 0.5rem !important;
+    }
+
+    /* No PDF a linha vertical e os marcadores saem: ficariam cortados na margem da página. */
+    .rail {
+        border-left: 0 !important;
+    }
+
+    .rail > li {
+        padding-left: 0 !important;
+        padding-bottom: 0.9rem !important;
+    }
+
+    .rail > li > span[aria-hidden="true"] {
+        display: none !important;
+    }
+
+    .cv dl {
+        row-gap: 0.15rem !important;
+    }
+
+    .course-groups {
+        font-size: 9.5pt !important;
+    }
+
+    .course-groups > * + * {
+        margin-top: 0.5rem !important;
+    }
+
+    .course-groups h3,
+    .course-groups li {
+        margin-top: 0.15rem !important;
+        margin-bottom: 0.15rem !important;
+    }
+
+    .course-row {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1.5rem;
+    }
+
+    .course-row > span:last-child {
+        white-space: nowrap;
+    }
+
+    /* A experiência pode continuar na página seguinte, mas o cabeçalho não se separa da lista nem um item se parte. */
+    .experience-card > p,
+    .experience-card > h3,
+    .cv-section > h2,
+    .course-groups h3 {
+        break-after: avoid;
+    }
+
+    .experience-card li li,
+    .course-row {
+        break-inside: avoid;
+    }
+
+    .space-y-8 > * + * {
+        margin-top: 0.9rem !important;
+    }
+
+    a {
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+}

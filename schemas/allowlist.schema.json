@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "allowlist.schema.json",
+  "title": "Allowlist de repositórios (private/allowlist.json)",
+  "type": "object",
+  "propertyNames": { "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+  "additionalProperties": {
+    "type": "object",
+    "required": ["project", "stack", "publish"],
+    "additionalProperties": false,
+    "properties": {
+      "project": { "type": "string", "minLength": 1 },
+      "stack": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+      "publish": { "type": "boolean" },
+      "personal": { "type": "boolean", "description": "Projeto pessoal (conta própria), não de cliente ou empregador. Marcado na timeline." },
+      "timeline": { "type": "boolean", "description": "false: projeto autorizado para o site (o nome pode estar no CV e no portfólio), mas fora da timeline (monthly/). Sem o campo, aparece." },
+      "source": { "type": "string" }
+    }
+  }
+}

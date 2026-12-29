@@ -1,0 +1,88 @@
+# CV ATS sob medida para UMA vaga, em PDF (decidido pelo autor em 2026-12-19). Manual.
+# O CV é um só (cv.json). A IA só escolhe e reordena o que já existe (scripts/ats_tailor.py):
+# palavras-chave entre as skills mais usadas, ordem das descrições de cada experiência e cursos.
+# Nenhum texto do PDF é escrito pela IA. Não altera o CV nem commita nada: o PDF sai como artefato.
+name: CV ATS para uma vaga (PDF)
+
+on:
+  workflow_dispatch:
+    inputs:
+      vaga:
+        description: "Cole aqui o texto completo da vaga"
+        required: false
+      arquivo:
+        description: "Deixe vazio se colou o texto. Ou arquivo em private/vagas/ (ex.: 2026-12-19-empresa.md)"
+        required: false
+      nome:
+        description: "Nome curto para o PDF (ex.: empresa-cargo). Vazio usa a data"
+        required: false
+      idioma:
+        description: "Idioma do PDF (auto = o da vaga)"
+        type: choice
+        options: [auto, pt, en]
+        default: auto
+      avaliar:
+        description: "Incluir avaliação requisito × evidência (ats_review.py)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ats-vaga
+  cancel-in-progress: false
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Vaga
+        id: vaga
+        env:
+          VAGA: ${{ inputs.vaga }}
+          ARQUIVO: ${{ inputs.arquivo }}
+          NOME: ${{ inputs.nome }}
+        run: |
+          mkdir -p work out
+          python scripts/vaga_input.py work/entrada
+          cp work/entrada/*.txt work/vaga.txt
+      - run: pip install -r requirements.txt && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: bash scripts/build.sh
+      - name: Adaptação à vaga
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || secrets.GEMINI_MODEL }}
+          IDIOMA: ${{ inputs.idioma }}
+        run: python scripts/ats_tailor.py work/vaga.txt --lang "$IDIOMA" --out out/adaptacao.json
+      - name: PDF
+        env:
+          NOME: ${{ steps.vaga.outputs.nome }}
+        run: |
+          AUTOR=$(python -c "import json, sys; sys.path.insert(0, 'scripts'); import vaga_input; print(vaga_input.slug(json.load(open('cv.json'))['meta']['name']))")
+          L=$(python -c "import json; print(json.load(open('out/adaptacao.json'))['lang'])")
+          node scripts/ats_pdf.js out/adaptacao.json "out/$AUTOR-$NOME-$L.pdf"
+          mv "out/$AUTOR-$NOME-$L.txt" work/cv.txt
+      - name: Avaliação requisito × evidência
+        if: ${{ inputs.avaliar }}
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || secrets.GEMINI_MODEL }}
+        run: |
+          python scripts/ats_review.py work/vaga.txt --text work/cv.txt --runs 1 --out work
+          mv work/vaga-cv.md out/avaliacao.md
+          cat out/avaliacao.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cv-ats-${{ steps.vaga.outputs.nome }}
+          path: out/
+          retention-days: 30

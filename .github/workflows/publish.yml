@@ -1,0 +1,73 @@
+# Publicação: refaz monthly/ (público) a partir dos relatórios privados e da allowlist atual.
+# Sem coleta e sem GitHub de terceiros. Só quando disparada à mão com de/até (no máximo 4 meses), a IA
+# escreve o texto público de cada projeto desses meses a partir das frentes já guardadas
+# (scripts/month_summary.py). Abre um PR para revisão; nada vai ao ar sem merge.
+# Automático, sem IA: (1) quando private/allowlist.json muda no main; (2) todo dia, para aplicar a
+# allowlist atual a projetos e skills (sem mudança, sem PR).
+name: Publicar timeline
+
+on:
+  push:
+    branches: [main]
+    paths: [private/allowlist.json]
+  schedule:
+    - cron: "17 9 * * *" # 06:17 em Brasília; a cota gratuita do Gemini renova por volta das 05:00
+  workflow_dispatch:
+    inputs:
+      de:
+        description: "Primeiro mês em que a IA escreve (AAAA-MM; vazio = sem IA, só projetos e skills)"
+        required: false
+      ate:
+        description: "Último mês (AAAA-MM; no máximo 4 meses a partir do primeiro)"
+        required: false
+      resumir:
+        description: "Refazer os textos já existentes (exige de/até)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: monthly-report # não roda junto com coleta, que também escreve em monthly/
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Publicação
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || secrets.GEMINI_MODEL }}
+          GEMINI_SUMMARY_MODEL: ${{ vars.GEMINI_SUMMARY_MODEL }}
+          RESUMIR: ${{ inputs.resumir }}
+          DE: ${{ inputs.de }}
+          ATE: ${{ inputs.ate }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          args=()
+          [ "${RESUMIR:-false}" = "true" ] && args+=(--resumir)
+          [ -n "$DE$ATE" ] && args+=(--de "$DE" --ate "$ATE")
+          python scripts/publish.py "${args[@]}"
+      - name: Validação e trava de privacidade
+        run: |
+          python -m pytest -q tests
+          bash scripts/build.sh
+          python scripts/validate.py --dist dist
+      - name: PR para revisão
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_PATHS: monthly
+        run: |
+          scripts/open_pr.sh "publish/timeline" "Timeline: resumos públicos conforme a allowlist" "Gerado por scripts/publish.py a partir dos relatórios privados e da allowlist atual, sem nova coleta.
+
+          Conferir que monthly/ só tem nomes de projeto que podem ir ao site."

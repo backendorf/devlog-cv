@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>CV</title>
+    <link rel="icon" href="pub/img/favicon.png">
+
+    <link rel="preload" href="./pub/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+    <link rel="stylesheet" href="./pub/css/style.css">
+    <link rel="stylesheet" href="./pub/css/tailwind.css">
+    <script defer src="./pub/js/alpine.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+
+<body class="bg-white font-sans text-[15px] text-slate-800 antialiased" x-data="fullstack">
+
+    <div x-cloak x-show="loadError" class="max-w-xl mx-auto px-6 py-16 no-print">
+        <h2 class="text-lg font-semibold text-slate-900 mb-2" x-text="uiText('load_error_title')"></h2>
+        <p class="text-sm text-slate-600" x-text="loadError"></p>
+    </div>
+
+    <div id="cv-app" x-cloak x-show="isReady && !loadError">
+
+        <nav class="no-print border-b border-slate-200">
+            <div class="max-w-3xl mx-auto px-6 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span class="flex gap-2">
+                        <button @click="switchLanguage('pt')" :class="language === 'pt' ? 'text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900'">PT</button>
+                        <button @click="switchLanguage('en')" :class="language === 'en' ? 'text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900'">EN</button>
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600">
+                    <a href="portfolio.html" class="hover:text-slate-900" x-text="getLabel('common.portfolio')"></a>
+                    <a href="timeline.html" class="hover:text-slate-900">Timeline</a>
+                    <button onclick="window.print()" class="text-slate-900 font-medium underline underline-offset-4" x-text="getLabel('common.download_pdf')"></button>
+                </div>
+            </div>
+        </nav>
+
+        <article class="cv max-w-3xl mx-auto px-6 py-12">
+
+            <header class="flex items-start gap-6 pb-8 border-b border-slate-200">
+                <img src="./pub/img/profile.webp" :alt="data.meta.name" class="w-20 h-20 rounded object-cover shrink-0"
+                    fetchpriority="high" loading="eager">
+                <div class="min-w-0">
+                    <h1 class="text-3xl font-semibold text-slate-900 tracking-tight leading-tight" x-text="data.meta.name"></h1>
+                    <p class="text-slate-600 mt-1" x-text="getLabel('sidebar.role')"></p>
+                    <ul class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-sm text-slate-600">
+                        <template x-for="contactItem in data.contacts" :key="contactItem.label">
+                            <li :class="{ 'no-print': contactItem.noPrint }">
+                                <a class="hover:text-slate-900 underline-offset-4 hover:underline" :href="contactItem.href"
+                                    :target="contactItem.newTab ? '_blank' : null"
+                                    :rel="contactItem.newTab ? 'noopener noreferrer' : null"
+                                    x-text="contactItem.label"></a>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </header>
+
+            <section class="cv-section">
+                <h2 x-text="getLabel('about.title')"></h2>
+                <div class="prose-text text-slate-700 leading-relaxed" x-html="formatParagraphs(getLabel('about.text'))"></div>
+            </section>
+
+            <section class="cv-section">
+                <h2 x-text="getLabel('experience.title')"></h2>
+                <ol class="rail border-l border-slate-200">
+                    <template x-for="company in data.experience.companies" :key="company.id">
+                        <li class="experience-card relative pl-8 pb-8 last:pb-0">
+                            <span class="absolute -left-[11px] -top-[2px] w-[22px] h-[22px] rounded-full bg-white border border-slate-900 flex items-center justify-center" aria-hidden="true"><svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5h11v8h-11z M6 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5 M2.5 9.5h11"/></svg></span>
+                            <p class="text-xs text-slate-500 tabular-nums mb-0.5">
+                                <span x-text="company.period[language]"></span>
+                                <span aria-hidden="true">·</span>
+                                <span x-text="formatDuration(company.period.pt)"></span>
+                            </p>
+                            <h3 class="font-semibold text-slate-900 leading-snug">
+                                <a :href="company.url" target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4"
+                                    x-text="company.displayName"></a>
+                            </h3>
+                            <p class="text-sm text-slate-600" x-text="company.role[language]"></p>
+                            <ul class="list-disc pl-4 mt-1.5 space-y-0.5 text-sm text-slate-600">
+                                <template x-for="(description, descriptionIndex) in company.descriptions" :key="descriptionIndex">
+                                    <li><span x-text="description[language]"></span>
+                                        <ul x-show="description.items" class="list-[circle] pl-4 mt-0.5 space-y-0.5 text-slate-500">
+                                            <template x-for="(item, itemIndex) in (description.items || [])" :key="itemIndex">
+                                                <li x-text="item[language]"></li>
+                                            </template>
+                                        </ul>
+                                    </li>
+                                </template>
+                            </ul>
+                        </li>
+                    </template>
+                </ol>
+            </section>
+
+            <section class="cv-section">
+                <h2 x-text="getLabel('certifications.title')"></h2>
+                <div class="course-groups space-y-6 text-sm text-slate-600">
+                    <template x-for="group in courseGroups()" :key="group.id">
+                        <div>
+                            <h3 class="ds-label mb-2"><span x-text="uiText('courses_' + group.id)"></span><span x-show="group.issuer" class="font-normal normal-case tracking-normal text-slate-500" x-text="' · ' + group.issuer"></span></h3>
+                            <ul class="list-disc pl-4 space-y-1.5 marker:text-slate-400">
+                                <template x-for="item in group.items" :key="item.id">
+                                    <li><div class="course-row flex items-baseline justify-between gap-6">
+                                        <span><span class="text-slate-900" :class="group.id === 'certificate' ? 'font-semibold' : 'font-medium'" x-text="courseTitle(item)[0]"></span><span class="text-slate-500" x-text="courseTitle(item)[1]"></span></span>
+                                        <span class="text-xs text-slate-500 whitespace-nowrap tabular-nums" x-text="[group.issuer ? '' : item.issuer, item.year].filter(Boolean).join(' · ')"></span>
+                                    </div></li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+                </div>
+                <p class="no-print mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                    <a href="timeline.html#certificate" class="text-slate-900 underline underline-offset-4" x-text="uiText('all_certificates')"></a>
+                    <a href="timeline.html#course" class="text-slate-900 underline underline-offset-4" x-text="uiText('all_courses')"></a>
+                </p>
+            </section>
+
+            <section class="cv-section" id="education-section">
+                <h2 x-text="getLabel('education.title')"></h2>
+                <ol class="rail border-l border-slate-200">
+                    <template x-for="(item, i) in (data.education.items || [])" :key="i">
+                        <li class="relative pl-8 pb-5 last:pb-0">
+                            <span class="absolute -left-[11px] -top-[2px] w-[22px] h-[22px] rounded-full bg-white border border-slate-900 flex items-center justify-center" aria-hidden="true"><svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 1.5 6 8 9l6.5-3z M4 7.5V11c0 1 1.8 2 4 2s4-1 4-2V7.5"/></svg></span>
+                            <p class="text-xs text-slate-500 mb-0.5">
+                                <span x-text="item.institution[language]"></span>
+                                <span aria-hidden="true">·</span>
+                                <span x-text="item.status[language]"></span>
+                            </p>
+                            <h3 class="font-semibold text-slate-900 leading-snug" x-text="item.degree[language]"></h3>
+                        </li>
+                    </template>
+                </ol>
+            </section>
+
+            <section class="cv-section">
+                <h2 x-text="getLabel('sidebar.hard_skills')"></h2>
+                <dl class="grid grid-cols-[max-content_1fr] items-baseline gap-x-6 gap-y-2 text-sm text-slate-600">
+                    <template x-if="tailoredKeywords().length">
+                        <div class="contents">
+                            <dt class="ds-label" x-text="uiText('core_skills')"></dt>
+                            <dd x-text="tailoredKeywords().join(' · ')"></dd>
+                        </div>
+                    </template>
+                    <template x-for="groupKey in ['backend', 'frontend', 'devops']" :key="groupKey">
+                        <div class="contents">
+                            <dt class="ds-label" x-text="getLabel('tech_stack.' + groupKey + '.title')"></dt>
+                            <dd x-text="data.tech_stack[groupKey].items.join(' · ')"></dd>
+                        </div>
+                    </template>
+                </dl>
+            </section>
+
+            <section class="cv-section">
+                <h2 x-text="getLabel('sidebar.languages')"></h2>
+                <p class="text-sm text-slate-600" x-text="data.languages.map(item => item[language]).join(' · ')"></p>
+            </section>
+
+            <footer class="mt-12 text-xs text-slate-400 no-print" x-text="lastUpdated()"></footer>
+        </article>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('fullstack', () => ({
+                isReady: false,
+                language: 'en',
+                loadError: '',
+                ui: {
+                    pt: {
+                        core_skills: 'Competências-chave',
+                        courses_certificate: 'Certificação', courses_aem: 'AEM', courses_ai: 'IA', courses_software: 'Engenharia de software', courses_devops: 'DevOps', courses_communication: 'Comunicação', courses_other: 'Outros cursos', all_certificates: 'Ver todas as certificações', all_courses: 'Ver todos os cursos',
+                        load_error_title: 'Não foi possível carregar os dados do currículo',
+                        load_error_description: 'O navegador não conseguiu carregar o arquivo JSON do currículo. Se você estiver abrindo esta página direto do disco, sirva o projeto por HTTP para permitir a leitura de cv.json.'
+                    },
+                    en: {
+                        core_skills: 'Core skills',
+                        courses_certificate: 'Certification', courses_aem: 'AEM', courses_ai: 'AI', courses_software: 'Software engineering', courses_devops: 'DevOps', courses_communication: 'Communication', courses_other: 'Other courses', all_certificates: 'See all certifications', all_courses: 'See all courses',
+                        load_error_title: 'Unable to load CV data',
+                        load_error_description: 'The browser could not load the CV JSON file. If you are opening this page directly from disk, serve the project over HTTP to allow reading cv.json.'
+                    }
+                },
+                data: {
+                    meta: {},
+                    common: {},
+                    sidebar: {},
+                    tech_stack: {
+                        backend: { items: [] },
+                        frontend: { items: [] },
+                        devops: { items: [] }
+                    },
+                    languages: [],
+                    contacts: [],
+                    experience: {
+                        companies: []
+                    },
+                    certifications: {
+                        items: []
+                    },
+                    about: {},
+                    education: {}
+                },
+                init: async function() {
+                    window.scrollTo(0, 0);
+                    this.language = localStorage.getItem('lang') || (navigator.language.startsWith('pt') ? 'pt' : 'en');
+                    document.documentElement.lang = this.language === 'pt' ? 'pt-br' : 'en';
+                    await this.loadData();
+                    window.scrollTo(0, 0);
+                },
+                // Mês da última atualização, a partir de meta.updated (validate.py confere com o git).
+                lastUpdated() {
+                    const updated = this.data && this.data.meta && this.data.meta.updated;
+                    if (!updated) return '';
+                    const [y, m] = updated.split('-').map(Number);
+                    const date = new Date(y, m - 1, 1).toLocaleDateString(this.language === 'pt' ? 'pt-BR' : 'en-US', { month: 'long', year: 'numeric' });
+                    return this.getLabel('common.last_updated').replace('{date}', date);
+                },
+                switchLanguage: function(lang) {
+                    this.language = lang === 'pt' ? 'pt' : 'en';
+                    localStorage.setItem('lang', this.language);
+                    document.documentElement.lang = this.language === 'pt' ? 'pt-br' : 'en';
+                    document.title = this.getDocumentTitle();
+                },
+                loadData: async function() {
+                    this.isReady = false;
+                    this.loadError = '';
+
+                    try {
+                        const [profileData, courses] = await Promise.all([
+                            this.fetchProfileData(),
+                            this.fetchCourses(this.tailoredCourses().length ? 'ats' : 'cv')
+                        ]);
+                        profileData.certifications = { ...(profileData.certifications || {}), items: courses };
+                        this.data = this.applyTailor(profileData);
+
+                        document.title = this.getDocumentTitle();
+                        this.isReady = true;
+                        window.scrollTo(0, 0);
+                    } catch (error) {
+                        console.error(error);
+                        this.loadError = this.uiText('load_error_description');
+                        this.isReady = false;
+                    }
+                },
+                // Versão por vaga (ats-vaga.yml): scripts/ats_pdf.js injeta window.__ATS_TAILOR__. Só escolhe e
+                // reordena o que já existe (palavras-chave com evidência, descrições e cursos). No site não há efeito.
+                tailoredKeywords: function() {
+                    return (window.__ATS_TAILOR__ && window.__ATS_TAILOR__.keywords) || [];
+                },
+                tailoredCourses: function() {
+                    return (window.__ATS_TAILOR__ && window.__ATS_TAILOR__.courses) || [];
+                },
+                // Certificação primeiro, depois a base (engenharia de software, DevOps, IA e comunicação); o resto só aparece no PDF por vaga.
+                courseGroups: function() {
+                    const AI = ['llm', 'rag', 'langchain', 'prompt-engineering'];
+                    const SOFTWARE = ['solid', 'oop', 'refactoring', 'computer-architecture', 'graphql'];
+                    const DEVOPS = ['ci-cd', 'docker', 'linux'];
+                    const groupOf = (c) => c.type === 'certificate' ? 'certificate'
+                        : c.skills.includes('aem') ? 'aem'
+                        : c.skills.some((id) => AI.includes(id)) ? 'ai'
+                        : c.skills.some((id) => SOFTWARE.includes(id)) ? 'software'
+                        : c.skills.some((id) => DEVOPS.includes(id)) ? 'devops'
+                        : c.skills.includes('communication') ? 'communication' : 'other';
+                    return ['certificate', 'software', 'devops', 'aem', 'ai', 'communication', 'other']
+                        .map((id) => ({ id, items: this.data.certifications.items.filter((c) => groupOf(c) === id) }))
+                        .filter((group) => group.items.length)
+                        // Instituição igual no grupo todo aparece uma vez, ao lado do título do grupo.
+                        .map((group) => ({ ...group, issuer: group.items.every((c) => c.issuer === group.items[0].issuer) ? group.items[0].issuer : '' }));
+                },
+                // Nome em duas partes para leitura rápida: tema em destaque e complemento (depois dos dois-pontos) mais claro.
+                courseTitle: function(item) {
+                    const title = item[this.language];
+                    const cut = item.type === 'certificate' ? -1 : title.indexOf(':');
+                    return cut < 0 ? [title, ''] : [title.slice(0, cut), title.slice(cut)];
+                },
+                applyTailor: function(data) {
+                    const tailor = window.__ATS_TAILOR__;
+                    if (!tailor) return data;
+                    for (const company of data.experience.companies) {
+                        const order = (tailor.experience_order || {})[company.id];
+                        if (!order) continue;
+                        const rest = company.descriptions.filter((_, i) => !order.includes(i));
+                        company.descriptions = [...order.map((i) => company.descriptions[i]).filter(Boolean), ...rest];
+                    }
+                    if (this.tailoredCourses().length) {
+                        const byId = Object.fromEntries(data.certifications.items.map((c) => [c.id, c]));
+                        data.certifications.items = tailor.courses.map((id) => byId[id]).filter(Boolean);
+                    }
+                    return data;
+                },
+                fetchCourses: async function(surface) {
+                    // Fonte única: cursos e certificações vêm de timeline.json, filtrados por
+                    // tela (show_in). Sem show_in, o item aparece em tudo.
+                    const response = await fetch('timeline.json', { cache: 'no-store' });
+                    if (!response.ok) {
+                        throw new Error(`Failed to load timeline.json: ${response.status}`);
+                    }
+                    const { events = [] } = await response.json();
+                    return events
+                        .filter((event) => ['course', 'certificate'].includes(event.type))
+                        .filter((event) => !event.show_in || event.show_in.includes(surface))
+                        .sort((a, b) => b.date.localeCompare(a.date))
+                        .map((event) => ({ id: event.id, pt: event.title.pt, en: event.title.en, type: event.type, skills: event.skills || [], issuer: event.issuer, year: event.date.slice(0, 4) }));
+                },
+                fetchProfileData: async function() {
+                    const response = await fetch('cv.json', { cache: 'no-store' });
+                    if (!response.ok) {
+                        throw new Error(`Failed to load cv.json: ${response.status}`);
+                    }
+
+                    return await response.json();
+                },
+                getDocumentTitle: function() {
+                    const documentTitle = this.data && this.data.meta ? this.data.meta.document_title : null;
+
+                    if (documentTitle && typeof documentTitle === 'object' && documentTitle[this.language]) {
+                        return documentTitle[this.language];
+                    }
+
+                    if (typeof documentTitle === 'string' && documentTitle) {
+                        return documentTitle;
+                    }
+
+                    return 'CV';
+                },
+                uiText: function(key) {
+                    return (this.ui[this.language] && this.ui[this.language][key]) || key;
+                },
+                formatParagraphs: function(text) {
+                    if (!text) {
+                        return '';
+                    }
+
+                    return text
+                        .split(/\n\s*\n/)
+                        .map((paragraph) => `<p>${paragraph.trim()}</p>`)
+                        .join('');
+                },
+                 formatDuration: function (period) {
+                    // Duração calculada a partir do período ("MM/AAAA - MM/AAAA" ou "MM/AAAA - ATUAL"),
+                    // contando o primeiro e o último mês. Evita texto fixo que envelhece.
+                    const dates = (period || '').match(/(\d{2})\/(\d{4})/g) || [];
+                    if (!dates.length) return '';
+                    const toMonths = (value) => {
+                        const [month, year] = value.split('/').map(Number);
+                        return year * 12 + (month - 1);
+                    };
+                    const now = new Date();
+                    const start = toMonths(dates[0]);
+                    const end = dates[1] ? toMonths(dates[1]) : now.getFullYear() * 12 + now.getMonth();
+                    const total = Math.max(end - start + 1, 1);
+                    const years = Math.floor(total / 12);
+                    const months = total % 12;
+                    const pt = this.language === 'pt';
+                    const parts = [];
+                    if (years) parts.push(years + ' ' + (pt ? (years === 1 ? 'ano' : 'anos') : (years === 1 ? 'year' : 'years')));
+                    if (months) parts.push(months + ' ' + (pt ? (months === 1 ? 'mês' : 'meses') : (months === 1 ? 'month' : 'months')));
+                    return parts.join(' ');
+                },
+                getLabel: function (labelKey)  {
+                    const keys = labelKey.split('.');
+
+                    const result = keys.reduce((obj, key) => {
+                        return (obj && obj[key] !== undefined) ? obj[key] : undefined;
+                    }, this.data);
+
+                    if (result && result[this.language]) {
+                        return result[this.language];
+                    }
+
+                    // Fallback: se não achar a tradução, retorna a chave original
+                    return labelKey;
+}
+            }))
+        })
+    </script>
+
+</body>
+
+</html>

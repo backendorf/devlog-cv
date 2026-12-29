@@ -1,0 +1,22 @@
+# Segunda proteção (docs/dados.md). Só tem efeito se a Cloudflare Pages servir a raiz do repo,
+# isto é, se o build (bash scripts/build.sh, saída dist) NÃO estiver configurado. Com o build,
+# nada disto chega a dist/ e este arquivo não é publicado.
+# Manda para a página inicial qualquer caminho que nunca deve ser servido.
+# Página ATS unificada com o CV em 2026-12-27: link antigo cai no CV.
+/ats / 302
+/ats.html / 302
+/private/* / 302
+/scripts/* / 302
+/tests/* / 302
+/functions/* / 302
+/schemas/* / 302
+/.github/* / 302
+/dist/* / 302
+/PLANO.md / 302
+/docs/* / 302
+/AGENTS.md / 302
+/README.md / 302
+/LICENSE / 302
+/requirements.txt / 302
+/package.json / 302
+/package-lock.json / 302

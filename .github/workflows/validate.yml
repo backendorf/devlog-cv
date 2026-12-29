@@ -1,0 +1,57 @@
+# Validação dos dados e do que será publicado (docs/automacao.md).
+# Sem segredos e sem IA: roda em todo PR, em push na main, uma vez por semana e manualmente.
+name: Validação
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 9 * * 1" # segunda, 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dados:
+    name: Schemas, integridade e privacidade
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # histórico completo: validate.py confere meta.updated do CV com o último commit de cv.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Testes da validação e da trava de privacidade
+        run: python -m pytest -q tests
+      - name: Build da publicação (lista de permissão)
+        run: bash scripts/build.sh
+      - name: Validação dos dados e trava de privacidade sobre dist/
+        run: python scripts/validate.py --dist dist
+
+  ats:
+    name: Conteúdo visível no ATS
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - name: Tailwind, Alpine e fonte em dia com as páginas
+        run: |
+          npm run assets
+          git diff --exit-code --stat -- pub/css/tailwind.css pub/js pub/fonts || { echo "Aguarde ou rode o workflow 'Atualizar CSS e bibliotecas' nesta branch."; exit 1; }
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/build.sh
+      - run: npm run ats:check

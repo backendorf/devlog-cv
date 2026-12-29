@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "monthly.schema.json",
+  "title": "Resumo mensal público (monthly/AAAA-MM.json)",
+  "description": "Só campos agregados e sanitizados. Qualquer campo extra reprova (trava de privacidade).",
+  "type": "object",
+  "required": [
+    "month",
+    "projects",
+    "skills",
+    "new_skills"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "month": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}$"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "new_skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviews": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "projects": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "summary": {
+      "$ref": "i18n.schema.json",
+      "description": "Legado: resumo do mês inteiro, mantido só enquanto nenhum projeto tem texto próprio."
+    },
+    "note": {
+      "$ref": "i18n.schema.json",
+      "description": "Escrita pelo autor; aparece acima dos projetos na timeline."
+    },
+    "personal_projects": {
+      "type": "array",
+      "description": "Projetos do mês marcados como pessoais na allowlist (personal: true); o resto é trabalho para cliente ou empregador.",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "project_skills": {
+      "type": "object",
+      "description": "Skills de cada projeto público do mês (gerado por script); a timeline mostra cada lista embaixo do projeto.",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "project_summaries": {
+      "type": "object",
+      "description": "Gerado pela IA (scripts/month_summary.py), um texto por projeto público do mês; filtrado por script e revisado no PR.",
+      "additionalProperties": {
+        "$ref": "i18n.schema.json"
+      }
+    }
+  }
+}

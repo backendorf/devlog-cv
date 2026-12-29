@@ -1,0 +1,15 @@
+{
+  "name": "devlog-cv",
+  "private": true,
+  "description": "Ferramentas de verificação e bibliotecas do site (só o que está em pub/ é publicado).",
+  "scripts": {
+    "assets": "bash scripts/assets.sh",
+    "ats:check": "node scripts/ats_check.js dist"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "alpinejs": "3.17.6",
+    "playwright": "1.63.0",
+    "tailwindcss": "3.4.19"
+  }
+}

@@ -1,0 +1,792 @@
+{
+  "skills": [
+    {
+      "id": "php",
+      "name": {
+        "pt": "PHP",
+        "en": "PHP"
+      },
+      "category": "backend"
+    },
+    {
+      "id": "magento",
+      "name": {
+        "pt": "Magento / Adobe Commerce",
+        "en": "Magento / Adobe Commerce"
+      },
+      "category": "backend",
+      "aliases": [
+        "Magento 2",
+        "Adobe Commerce",
+        "Mage-OS",
+        "Magento Layout XML",
+        "Magento Plugins",
+        "Magento Observers",
+        "Magento Adminhtml",
+        "Magento DB Schema",
+        "EAV",
+        "PHTML"
+      ]
+    },
+    {
+      "id": "laravel",
+      "name": {
+        "pt": "Laravel",
+        "en": "Laravel"
+      },
+      "category": "backend",
+      "aliases": [
+        "Blade",
+        "Inertia.js",
+        "Laravel Cashier",
+        "Socialite"
+      ]
+    },
+    {
+      "id": "codeigniter",
+      "name": {
+        "pt": "CodeIgniter",
+        "en": "CodeIgniter"
+      },
+      "category": "backend"
+    },
+    {
+      "id": "oop",
+      "name": {
+        "pt": "Programação orientada a objetos",
+        "en": "Object-oriented programming"
+      },
+      "category": "backend",
+      "aliases": [
+        "OOP"
+      ]
+    },
+    {
+      "id": "solid",
+      "name": {
+        "pt": "SOLID / Design Patterns",
+        "en": "SOLID / Design Patterns"
+      },
+      "category": "architecture",
+      "aliases": [
+        "Design Patterns",
+        "Padrões de projeto"
+      ]
+    },
+    {
+      "id": "graphql",
+      "name": {
+        "pt": "GraphQL",
+        "en": "GraphQL"
+      },
+      "category": "backend"
+    },
+    {
+      "id": "composer",
+      "name": {
+        "pt": "Composer",
+        "en": "Composer"
+      },
+      "category": "backend"
+    },
+    {
+      "id": "refactoring",
+      "name": {
+        "pt": "Refatoração",
+        "en": "Refactoring"
+      },
+      "category": "architecture"
+    },
+    {
+      "id": "debugging",
+      "name": {
+        "pt": "Depuração",
+        "en": "Debugging"
+      },
+      "category": "practices",
+      "aliases": [
+        "Xdebug",
+        "Chrome DevTools",
+        "Chrome DevTools Protocol"
+      ]
+    },
+    {
+      "id": "computer-architecture",
+      "name": {
+        "pt": "Arquitetura de computadores",
+        "en": "Computer architecture"
+      },
+      "category": "architecture"
+    },
+    {
+      "id": "hyva",
+      "name": {
+        "pt": "Hyvä Themes",
+        "en": "Hyvä Themes"
+      },
+      "category": "frontend",
+      "aliases": [
+        "Hyvä"
+      ]
+    },
+    {
+      "id": "luma",
+      "name": {
+        "pt": "Luma Themes",
+        "en": "Luma Themes"
+      },
+      "category": "frontend",
+      "aliases": [
+        "Luma"
+      ]
+    },
+    {
+      "id": "alpinejs",
+      "name": {
+        "pt": "Alpine.js",
+        "en": "Alpine.js"
+      },
+      "category": "frontend"
+    },
+    {
+      "id": "vuejs",
+      "name": {
+        "pt": "Vue.js",
+        "en": "Vue.js"
+      },
+      "category": "frontend"
+    },
+    {
+      "id": "react",
+      "name": {
+        "pt": "React",
+        "en": "React"
+      },
+      "category": "frontend"
+    },
+    {
+      "id": "typescript",
+      "name": {
+        "pt": "TypeScript",
+        "en": "TypeScript"
+      },
+      "category": "frontend"
+    },
+    {
+      "id": "tailwind",
+      "name": {
+        "pt": "Tailwind CSS",
+        "en": "Tailwind CSS"
+      },
+      "category": "frontend"
+    },
+    {
+      "id": "html",
+      "name": {
+        "pt": "HTML",
+        "en": "HTML"
+      },
+      "category": "frontend",
+      "aliases": [
+        "HTML5"
+      ]
+    },
+    {
+      "id": "css",
+      "name": {
+        "pt": "CSS",
+        "en": "CSS"
+      },
+      "category": "frontend",
+      "aliases": [
+        "CSS3",
+        "CSS Grid",
+        "Flexbox"
+      ]
+    },
+    {
+      "id": "less",
+      "name": {
+        "pt": "LESS",
+        "en": "LESS"
+      },
+      "category": "frontend"
+    },
+    {
+      "id": "grunt",
+      "name": {
+        "pt": "Grunt",
+        "en": "Grunt"
+      },
+      "category": "frontend"
+    },
+    {
+      "id": "pwa",
+      "name": {
+        "pt": "Progressive Web Apps",
+        "en": "Progressive Web Apps"
+      },
+      "category": "frontend",
+      "aliases": [
+        "PWA",
+        "Service Worker"
+      ]
+    },
+    {
+      "id": "core-web-vitals",
+      "name": {
+        "pt": "Core Web Vitals",
+        "en": "Core Web Vitals"
+      },
+      "category": "performance",
+      "aliases": [
+        "CWV",
+        "Lighthouse",
+        "PageSpeed Insights",
+        "PageSpeed Insights API"
+      ]
+    },
+    {
+      "id": "figma",
+      "name": {
+        "pt": "Figma",
+        "en": "Figma"
+      },
+      "category": "design"
+    },
+    {
+      "id": "adobe-xd",
+      "name": {
+        "pt": "Adobe XD",
+        "en": "Adobe XD"
+      },
+      "category": "design"
+    },
+    {
+      "id": "docker",
+      "name": {
+        "pt": "Docker",
+        "en": "Docker"
+      },
+      "category": "devops",
+      "aliases": [
+        "Docker Compose",
+        "Mailpit"
+      ]
+    },
+    {
+      "id": "linux",
+      "name": {
+        "pt": "Linux",
+        "en": "Linux"
+      },
+      "category": "devops"
+    },
+    {
+      "id": "ci-cd",
+      "name": {
+        "pt": "CI/CD",
+        "en": "CI/CD"
+      },
+      "category": "devops",
+      "aliases": [
+        "GitHub Actions",
+        "GitLab CI",
+        "Bitbucket Pipelines"
+      ]
+    },
+    {
+      "id": "python",
+      "name": {
+        "pt": "Python",
+        "en": "Python"
+      },
+      "category": "ai",
+      "aliases": [
+        "Jupyter Notebook"
+      ]
+    },
+    {
+      "id": "llm",
+      "name": {
+        "pt": "LLMs / IA generativa",
+        "en": "LLMs / Generative AI"
+      },
+      "category": "ai",
+      "aliases": [
+        "Gemini API",
+        "Google Gemini API",
+        "Gemini Live API",
+        "OpenAI API",
+        "Function calling",
+        "Botpress"
+      ]
+    },
+    {
+      "id": "prompt-engineering",
+      "name": {
+        "pt": "Engenharia de prompt",
+        "en": "Prompt engineering"
+      },
+      "category": "ai"
+    },
+    {
+      "id": "langchain",
+      "name": {
+        "pt": "LangChain",
+        "en": "LangChain"
+      },
+      "category": "ai"
+    },
+    {
+      "id": "rag",
+      "name": {
+        "pt": "RAG",
+        "en": "RAG"
+      },
+      "category": "ai",
+      "aliases": [
+        "pgvector",
+        "Embeddings"
+      ]
+    },
+    {
+      "id": "aem",
+      "name": {
+        "pt": "Adobe Experience Manager (AEM)",
+        "en": "Adobe Experience Manager (AEM)"
+      },
+      "category": "backend",
+      "aliases": [
+        "AEM",
+        "AEM Sites",
+        "AEM Assets"
+      ]
+    },
+    {
+      "id": "javascript",
+      "name": {
+        "pt": "JavaScript",
+        "en": "JavaScript"
+      },
+      "category": "frontend",
+      "aliases": [
+        "JS",
+        "ES6",
+        "AJAX",
+        "Web APIs",
+        "localStorage",
+        "MutationObserver"
+      ]
+    },
+    {
+      "id": "jquery",
+      "name": {
+        "pt": "jQuery",
+        "en": "jQuery"
+      },
+      "category": "frontend",
+      "aliases": [
+        "jQuery Validation"
+      ]
+    },
+    {
+      "id": "knockoutjs",
+      "name": {
+        "pt": "Knockout.js",
+        "en": "Knockout.js"
+      },
+      "category": "frontend",
+      "aliases": [
+        "KnockoutJS",
+        "Magento UI Components",
+        "UI Components"
+      ]
+    },
+    {
+      "id": "requirejs",
+      "name": {
+        "pt": "RequireJS",
+        "en": "RequireJS"
+      },
+      "category": "frontend",
+      "aliases": [
+        "JavaScript mixins"
+      ]
+    },
+    {
+      "id": "vite",
+      "name": {
+        "pt": "Vite",
+        "en": "Vite"
+      },
+      "category": "frontend"
+    },
+    {
+      "id": "responsive-design",
+      "name": {
+        "pt": "Design responsivo",
+        "en": "Responsive design"
+      },
+      "category": "frontend",
+      "aliases": [
+        "Mobile first"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "name": {
+        "pt": "Acessibilidade",
+        "en": "Accessibility"
+      },
+      "category": "frontend",
+      "aliases": [
+        "A11y",
+        "WCAG"
+      ]
+    },
+    {
+      "id": "i18n",
+      "name": {
+        "pt": "Internacionalização (i18n)",
+        "en": "Internationalization (i18n)"
+      },
+      "category": "frontend",
+      "aliases": [
+        "i18n",
+        "vue-i18n"
+      ]
+    },
+    {
+      "id": "seo",
+      "name": {
+        "pt": "SEO técnico",
+        "en": "Technical SEO"
+      },
+      "category": "performance",
+      "aliases": [
+        "SEO",
+        "Sitemap"
+      ]
+    },
+    {
+      "id": "image-optimization",
+      "name": {
+        "pt": "Otimização de imagens",
+        "en": "Image optimization"
+      },
+      "category": "performance",
+      "aliases": [
+        "WebP",
+        "AVIF",
+        "Imagick"
+      ]
+    },
+    {
+      "id": "web-analytics",
+      "name": {
+        "pt": "Web analytics",
+        "en": "Web analytics"
+      },
+      "category": "frontend",
+      "aliases": [
+        "Google Tag Manager",
+        "GTM",
+        "gtag.js",
+        "GA4"
+      ]
+    },
+    {
+      "id": "mysql",
+      "name": {
+        "pt": "MySQL / SQL",
+        "en": "MySQL / SQL"
+      },
+      "category": "backend",
+      "aliases": [
+        "MySQL",
+        "SQL",
+        "MariaDB"
+      ]
+    },
+    {
+      "id": "postgresql",
+      "name": {
+        "pt": "PostgreSQL",
+        "en": "PostgreSQL"
+      },
+      "category": "backend",
+      "aliases": [
+        "Postgres"
+      ]
+    },
+    {
+      "id": "supabase",
+      "name": {
+        "pt": "Supabase",
+        "en": "Supabase"
+      },
+      "category": "backend",
+      "aliases": [
+        "Supabase Auth"
+      ]
+    },
+    {
+      "id": "elasticsearch",
+      "name": {
+        "pt": "Elasticsearch / OpenSearch",
+        "en": "Elasticsearch / OpenSearch"
+      },
+      "category": "backend",
+      "aliases": [
+        "Elasticsearch",
+        "OpenSearch"
+      ]
+    },
+    {
+      "id": "redis",
+      "name": {
+        "pt": "Redis",
+        "en": "Redis"
+      },
+      "category": "backend"
+    },
+    {
+      "id": "rest-api",
+      "name": {
+        "pt": "APIs REST",
+        "en": "REST APIs"
+      },
+      "category": "backend",
+      "aliases": [
+        "REST",
+        "REST API",
+        "API REST"
+      ]
+    },
+    {
+      "id": "api-integration",
+      "name": {
+        "pt": "Integração de sistemas e APIs",
+        "en": "Systems and API integration"
+      },
+      "category": "backend",
+      "aliases": [
+        "Webhooks",
+        "External API",
+        "ERP",
+        "Integração ERP",
+        "Marketplace integration"
+      ]
+    },
+    {
+      "id": "payment-integration",
+      "name": {
+        "pt": "Integração de pagamentos",
+        "en": "Payment integration"
+      },
+      "category": "backend",
+      "aliases": [
+        "Stripe",
+        "Gateway de pagamento",
+        "Payment gateway"
+      ]
+    },
+    {
+      "id": "async-processing",
+      "name": {
+        "pt": "Filas e jobs assíncronos",
+        "en": "Queues and async jobs"
+      },
+      "category": "backend",
+      "aliases": [
+        "Cron",
+        "Filas (queues)",
+        "Queues",
+        "Message queues",
+        "RabbitMQ",
+        "Background worker"
+      ]
+    },
+    {
+      "id": "auth-oauth",
+      "name": {
+        "pt": "Autenticação (OAuth / SSO)",
+        "en": "Authentication (OAuth / SSO)"
+      },
+      "category": "backend",
+      "aliases": [
+        "OAuth",
+        "OAuth 2.0",
+        "SSO",
+        "JWT"
+      ]
+    },
+    {
+      "id": "shopware",
+      "name": {
+        "pt": "Shopware",
+        "en": "Shopware"
+      },
+      "category": "backend"
+    },
+    {
+      "id": "magento-b2b",
+      "name": {
+        "pt": "Adobe Commerce B2B",
+        "en": "Adobe Commerce B2B"
+      },
+      "category": "backend",
+      "aliases": [
+        "Magento B2B"
+      ]
+    },
+    {
+      "id": "page-builder",
+      "name": {
+        "pt": "Page Builder",
+        "en": "Page Builder"
+      },
+      "category": "backend",
+      "aliases": [
+        "PageBuilder"
+      ]
+    },
+    {
+      "id": "software-architecture",
+      "name": {
+        "pt": "Arquitetura de software",
+        "en": "Software architecture"
+      },
+      "category": "architecture",
+      "aliases": [
+        "Arquitetura",
+        "System design"
+      ]
+    },
+    {
+      "id": "git",
+      "name": {
+        "pt": "Git",
+        "en": "Git"
+      },
+      "category": "devops",
+      "aliases": [
+        "GitHub",
+        "GitLab",
+        "Bitbucket"
+      ]
+    },
+    {
+      "id": "nginx",
+      "name": {
+        "pt": "Nginx",
+        "en": "Nginx"
+      },
+      "category": "devops"
+    },
+    {
+      "id": "cloudflare",
+      "name": {
+        "pt": "Cloudflare",
+        "en": "Cloudflare"
+      },
+      "category": "devops",
+      "aliases": [
+        "Cloudflare Pages",
+        "Cloudflare Workers"
+      ]
+    },
+    {
+      "id": "shell-script",
+      "name": {
+        "pt": "Shell script",
+        "en": "Shell scripting"
+      },
+      "category": "devops",
+      "aliases": [
+        "Bash",
+        "CLI",
+        "SSH",
+        "cURL"
+      ]
+    },
+    {
+      "id": "automated-testing",
+      "name": {
+        "pt": "Testes automatizados",
+        "en": "Automated testing"
+      },
+      "category": "practices",
+      "aliases": [
+        "PHPUnit",
+        "MFTF",
+        "Jest",
+        "Testes de integração",
+        "Testes unitários"
+      ]
+    },
+    {
+      "id": "code-quality",
+      "name": {
+        "pt": "Qualidade de código",
+        "en": "Code quality"
+      },
+      "category": "practices",
+      "aliases": [
+        "SonarQube",
+        "GrumPHP",
+        "PHPStan",
+        "PHP_CodeSniffer",
+        "Stylelint",
+        "PSR-12",
+        "ESLint"
+      ]
+    },
+    {
+      "id": "web-security",
+      "name": {
+        "pt": "Segurança web",
+        "en": "Web security"
+      },
+      "category": "practices",
+      "aliases": [
+        "Content Security Policy",
+        "CSP",
+        "XSS prevention",
+        "OWASP"
+      ]
+    },
+    {
+      "id": "code-review",
+      "name": {
+        "pt": "Code review",
+        "en": "Code review"
+      },
+      "category": "practices",
+      "aliases": [
+        "Revisão de código"
+      ]
+    },
+    {
+      "id": "technical-documentation",
+      "name": {
+        "pt": "Documentação técnica",
+        "en": "Technical documentation"
+      },
+      "category": "practices",
+      "aliases": [
+        "README",
+        "Documentação"
+      ]
+    },
+    {
+      "id": "communication",
+      "name": {
+        "pt": "Comunicação",
+        "en": "Communication"
+      },
+      "category": "soft"
+    }
+  ]
+}

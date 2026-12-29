@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Portfolio</title>
+    <link rel="icon" href="pub/img/favicon.png">
+
+    <link rel="preload" href="./pub/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./pub/css/style.css">
+    <link rel="stylesheet" href="./pub/css/tailwind.css">
+
+    <script defer src="./pub/js/alpine.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+
+<body class="bg-white font-sans text-[15px] text-slate-800 antialiased" x-data="portfolioApp">
+    <div id="portfolio-app" x-cloak class="px-6 lg:px-12 py-10">
+        <nav class="flex items-center justify-between text-sm">
+            <a :href="backHref" class="text-slate-600 hover:text-slate-900 underline underline-offset-4" x-text="t('back_to_cv')"></a>
+            <div class="flex gap-3">
+                <button @click="switchLanguage('pt')" :class="language === 'pt' ? 'text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900'">PT</button>
+                <button @click="switchLanguage('en')" :class="language === 'en' ? 'text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900'">EN</button>
+            </div>
+        </nav>
+
+        <header class="pt-6 lg:pt-16 pb-12 lg:pb-20">
+            <h1 class="text-4xl lg:text-6xl font-semibold text-slate-900 tracking-tight" x-text="t('main_title')"></h1>
+            <p class="text-lg lg:text-xl text-slate-600 mt-4 max-w-2xl" x-text="t('main_subtitle')"></p>
+            <div class="flex flex-wrap gap-x-6 gap-y-2 mt-8 text-sm">
+                <template x-for="section in sections" :key="section.id">
+                    <a :href="'#' + section.id" class="text-slate-600 hover:text-slate-900 underline underline-offset-4 decoration-slate-300" x-text="section.title[language]"></a>
+                </template>
+            </div>
+        </header>
+
+        <p x-show="loadError" class="text-slate-600" role="alert" x-text="t('load_error')"></p>
+
+        <template x-for="section in sections" :key="section.id">
+            <section :id="section.id" class="border-t border-slate-900 pt-6 pb-20 lg:pb-32 scroll-mt-6">
+                <div class="lg:grid lg:grid-cols-3 lg:gap-12 mb-12 lg:mb-16">
+                    <h2 class="text-2xl lg:text-3xl font-semibold text-slate-900 tracking-tight" x-text="section.title[language]"></h2>
+                    <p x-show="section.intro" class="lg:col-span-2 mt-3 lg:mt-1 text-slate-600 lg:text-lg max-w-2xl" x-text="section.intro ? section.intro[language] : ''"></p>
+                </div>
+
+                <!-- Todo item com foto usa o mesmo formato: foto em 2/3 da linha e texto ao lado, alternando. Os sem foto vão para as colunas de texto, no fim. -->
+                <div x-show="photoCases(section).length" class="space-y-16 lg:space-y-28">
+                    <template x-for="(project, index) in photoCases(section)" :key="project.name">
+                        <article class="lg:grid lg:grid-cols-3 lg:gap-12 lg:items-center">
+                            <a :href="project.href || null" :target="project.href ? '_blank' : null" :rel="project.href ? 'noopener noreferrer' : null"
+                                class="block mb-6 lg:mb-0 lg:col-span-2" :class="index % 2 ? 'lg:order-2' : ''">
+                                <img :src="project.image" :alt="project.name" class="w-full aspect-video object-cover object-top border border-slate-200" loading="lazy" @error="failedImages[project.image] = true">
+                                <span x-show="project.captured" class="block text-xs text-slate-500 mt-2" x-text="project.captured ? t('captured') + ' ' + monthLabel(project.captured) : ''"></span>
+                            </a>
+                            <div>
+                                <p x-show="workPeriod(project)" class="text-sm text-slate-500 mb-1" x-text="workPeriod(project)"></p>
+                                <h3 class="text-2xl lg:text-3xl font-semibold text-slate-900 tracking-tight leading-tight">
+                                    <a x-show="project.href" :href="project.href" target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4" x-text="project.name"></a>
+                                    <span x-show="!project.href" x-text="project.name"></span>
+                                </h3>
+                                <p x-show="project.context" class="text-slate-700 mt-3 max-w-xl" x-text="project.context ? project.context[language] : ''"></p>
+                                <ul x-show="project.points" class="text-slate-600 space-y-2 max-w-xl" :class="[project.context ? 'mt-5' : 'mt-3', (project.points || []).length > 1 ? 'list-disc pl-4 marker:text-slate-400' : ''].join(' ')">
+                                    <template x-for="(point, i) in project.points || []" :key="i"><li x-text="point[language]"></li></template>
+                                </ul>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+
+                <div x-show="textCases(section).length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 lg:gap-x-12 gap-y-10" :class="section.cases ? 'mt-16' : ''">
+                    <template x-for="project in textCases(section)" :key="project.name">
+                        <article class="border-t border-slate-200 pt-4">
+                            <h4 class="text-lg font-semibold text-slate-900 leading-snug" x-text="language === 'en' && project.nameEn ? project.nameEn : project.name"></h4>
+                            <p x-show="project.text" class="text-slate-600 mt-1.5" x-text="project.text ? project.text[language] : ''"></p>
+                            <p x-show="project.context" class="text-slate-700 mt-1.5" x-text="project.context ? project.context[language] : ''"></p>
+                            <ul x-show="project.points" class="text-slate-600 mt-1.5 space-y-1" :class="(project.points || []).length > 1 ? 'list-disc pl-4 marker:text-slate-400' : ''">
+                                <template x-for="(point, i) in project.points || []" :key="i"><li x-text="point[language]"></li></template>
+                            </ul>
+                        </article>
+                    </template>
+                </div>
+            </section>
+        </template>
+
+        <footer class="border-t border-slate-200 pt-6 mt-16 flex flex-wrap justify-between gap-4 text-sm text-slate-600">
+            <a :href="'mailto:' + email" class="hover:text-slate-900 underline underline-offset-4" x-text="email"></a>
+            <a :href="backHref" class="hover:text-slate-900 underline underline-offset-4" x-text="t('footer_back')"></a>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            const LANG_KEY = 'lang';
+
+            Alpine.data('portfolioApp', () => ({
+                language: 'en',
+                backHref: 'index.html',
+                translations: {
+                    pt: {
+                        captured: 'Página inicial em',
+                        back_to_cv: 'Voltar ao CV',
+                        main_title: 'Portfólio',
+                        main_subtitle: 'O que fiz em cada projeto. O trabalho mês a mês está na timeline.',
+                        footer_back: 'Voltar ao CV',
+                        load_error: 'Não foi possível carregar os projetos. Recarregue a página.',
+                        document_title: 'Portfólio'
+                    },
+                    en: {
+                        captured: 'Home page in',
+                        back_to_cv: 'Back to CV',
+                        main_title: 'Portfolio',
+                        main_subtitle: 'What I did in each project. The month-by-month work is on the timeline.',
+                        footer_back: 'Go back to CV',
+                        load_error: 'Could not load the projects. Reload the page.',
+                        document_title: 'Portfolio'
+                    }
+                },
+                loadError: false,
+                failedImages: {},
+                loadedImages: {},
+                // Período de cada case segundo os resumos mensais públicos da timeline (monthly/), casado pelo nome.
+                workByCase: {},
+                // Projetos e e-mail vêm de portfolio.json.
+                email: '',
+                sections: [],
+                async init() {
+                    this.language = localStorage.getItem(LANG_KEY) || (navigator.language.startsWith('pt') ? 'pt' : 'en');
+                    document.documentElement.lang = this.language === 'pt' ? 'pt-br' : 'en';
+                    document.title = this.t('document_title');
+
+                    const ref = document.referrer;
+                    if (ref && ref.includes('index.html')) {
+                        this.backHref = ref;
+                    }
+                    this.loadWork();
+                    await this.loadSections();
+                    this.checkPending();
+                },
+                async loadSections() {
+                    try {
+                        const response = await fetch('portfolio.json', { cache: 'no-store' });
+                        if (!response.ok) throw new Error(`portfolio.json: ${response.status}`);
+                        const { email, sections } = await response.json();
+                        this.email = email;
+                        this.sections = sections;
+                    } catch (e) {
+                        console.error(e);
+                        this.loadError = true;
+                    }
+                    // Link com #secao: a seção só existe depois de carregar os dados.
+                    if (location.hash) this.$nextTick(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+                },
+                caseKey(name) {
+                    return name.split(' (')[0].split(' · ')[0].normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                },
+                async loadWork() {
+                    try {
+                        const indexRes = await fetch('monthly/index.json', { cache: 'no-store' });
+                        if (!indexRes.ok) return;
+                        const { months = [] } = await indexRes.json();
+                        const data = (await Promise.all(months.map(m => fetch(`monthly/${m}.json`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)))).filter(Boolean);
+                        const out = {};
+                        data.sort((a, b) => b.month.localeCompare(a.month)).forEach(m => {
+                            m.projects.forEach(name => {
+                                const key = this.caseKey(name);
+                                (out[key] || (out[key] = { months: [] })).months.push(m.month);
+                            });
+                        });
+                        this.workByCase = out;
+                    } catch (e) { /* sem os resumos mensais, o case aparece sem o período */ }
+                },
+                work(project) {
+                    return this.workByCase[this.caseKey(project.name)] || null;
+                },
+                monthLabel(month) {
+                    const [y, m] = month.split('-').map(Number);
+                    return new Date(y, m - 1, 1).toLocaleDateString(this.language === 'pt' ? 'pt-BR' : 'en-US', { month: 'short', year: 'numeric' });
+                },
+                // `period` (AAAA-MM ou só o ano) é o que o autor informou para lojas sem registro no Git; vale sobre os relatórios.
+                workPeriod(project) {
+                    if (project.period) {
+                        const [a, b] = project.period.map(p => p.length === 4 ? p : this.monthLabel(p));
+                        return a === b ? a : a + ' – ' + b;
+                    }
+                    const w = this.work(project);
+                    if (!w) return '';
+                    const first = w.months[w.months.length - 1], last = w.months[0];
+                    return first === last ? this.monthLabel(first) : this.monthLabel(first) + ' – ' + this.monthLabel(last);
+                },
+                // `pending`: foto ainda não enviada. O arquivo é testado ao abrir a página e aparece assim que existir.
+                hasImage(project) {
+                    return !!project.image && !this.failedImages[project.image] && (!project.pending || !!this.loadedImages[project.image]);
+                },
+                checkPending() {
+                    this.sections.flatMap(s => s.cases || []).filter(p => p.pending).forEach(p => {
+                        const img = new Image();
+                        img.onload = () => { this.loadedImages[p.image] = true; };
+                        img.src = p.image;
+                    });
+                },
+                photoCases(section) {
+                    return (section.cases || []).filter(p => this.hasImage(p));
+                },
+                textCases(section) {
+                    return (section.cases || []).filter(p => !this.hasImage(p)).concat(section.rows || []);
+                },
+                switchLanguage(lang) {
+                    this.language = lang === 'pt' ? 'pt' : 'en';
+                    localStorage.setItem(LANG_KEY, this.language);
+                    document.documentElement.lang = this.language === 'pt' ? 'pt-br' : 'en';
+                    document.title = this.t('document_title');
+                },
+                t(key) {
+                    return this.translations[this.language][key] || key;
+                }
+            }));
+        });
+    </script>
+</body>
+
+</html>

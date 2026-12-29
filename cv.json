@@ -1,0 +1,217 @@
+{
+  "meta": {
+    "name": "Marina Duarte",
+    "document_title": {
+      "pt": "Marina Duarte - Desenvolvedora Backend",
+      "en": "Marina Duarte - Backend Developer"
+    },
+    "updated": "2026-12-28"
+  },
+  "common": {
+    "download_pdf": {
+      "pt": "Baixar PDF",
+      "en": "Download PDF"
+    },
+    "contact": {
+      "pt": "Contato",
+      "en": "Contact"
+    },
+    "portfolio": {
+      "pt": "Portfólio",
+      "en": "Portfolio"
+    },
+    "last_updated": {
+      "pt": "Última atualização em {date}",
+      "en": "Last updated in {date}"
+    }
+  },
+  "sidebar": {
+    "role": {
+      "pt": "Desenvolvedora Backend",
+      "en": "Backend Developer"
+    },
+    "hard_skills": {
+      "pt": "Tech Stack",
+      "en": "Tech Stack"
+    },
+    "languages": {
+      "pt": "Idiomas",
+      "en": "Languages"
+    }
+  },
+  "about": {
+    "title": {
+      "pt": "Sobre",
+      "en": "About"
+    },
+    "text": {
+      "pt": "Este é um CV de exemplo, com pessoa, empresas e projetos fictícios. Troque os textos de cv.json pelos seus.\n\nTrabalho com desenvolvimento web desde 2020, em sites, lojas virtuais e APIs.",
+      "en": "This is a sample CV with a fictional person, companies and projects. Replace the texts in cv.json with your own.\n\nI have worked in web development since 2020, on websites, online stores and APIs."
+    }
+  },
+  "experience": {
+    "title": {
+      "pt": "Experiência Profissional",
+      "en": "Professional Experience"
+    },
+    "companies": [
+      {
+        "id": "horizonte",
+        "company": "Horizonte",
+        "displayName": "Horizonte Software (exemplo)",
+        "url": "https://example.com",
+        "period": {
+          "pt": "03/2023 - ATUAL",
+          "en": "03/2023 - PRESENT"
+        },
+        "role": {
+          "pt": "Desenvolvedora Backend",
+          "en": "Backend Developer"
+        },
+        "descriptions": [
+          {
+            "pt": "API de pedidos usada pela loja e pelo aplicativo.",
+            "en": "Orders API used by the store and the app.",
+            "items": [
+              {
+                "pt": "Consulta e cancelamento de pedidos.",
+                "en": "Order lookup and cancellation."
+              },
+              {
+                "pt": "Fila para envio de e-mails.",
+                "en": "Queue for sending e-mails."
+              }
+            ]
+          },
+          {
+            "pt": "Publicação automatizada com GitHub Actions e Docker.",
+            "en": "Automated releases with GitHub Actions and Docker."
+          }
+        ]
+      },
+      {
+        "id": "farol",
+        "company": "Farol",
+        "displayName": "Agência Farol (exemplo)",
+        "url": "https://example.org",
+        "period": {
+          "pt": "02/2020 - 02/2023",
+          "en": "02/2020 - 02/2023"
+        },
+        "role": {
+          "pt": "Desenvolvedora Web",
+          "en": "Web Developer"
+        },
+        "descriptions": [
+          {
+            "pt": "Sites institucionais e lojas virtuais em PHP.",
+            "en": "Company websites and online stores in PHP."
+          },
+          {
+            "pt": "Integração com meios de pagamento.",
+            "en": "Payment integrations."
+          }
+        ]
+      }
+    ]
+  },
+  "education": {
+    "title": {
+      "pt": "Educação",
+      "en": "Education"
+    },
+    "items": [
+      {
+        "degree": {
+          "pt": "Sistemas de Informação",
+          "en": "Information Systems"
+        },
+        "institution": {
+          "pt": "Universidade Exemplo",
+          "en": "Example University"
+        },
+        "status": {
+          "pt": "Concluído em 2021",
+          "en": "Completed in 2021"
+        }
+      }
+    ]
+  },
+  "certifications": {
+    "title": {
+      "pt": "Certificações e cursos",
+      "en": "Certifications and courses"
+    }
+  },
+  "languages": [
+    {
+      "flag": "🇧🇷",
+      "level": {
+        "full": 5,
+        "partial": false
+      },
+      "pt": "Português (Nativo)",
+      "en": "Portuguese (Native)"
+    },
+    {
+      "flag": "🇺🇸",
+      "level": {
+        "full": 4,
+        "partial": false
+      },
+      "pt": "Inglês (Avançado)",
+      "en": "English (Advanced)"
+    }
+  ],
+  "contacts": [
+    {
+      "href": "mailto:marina@example.com",
+      "label": "marina@example.com",
+      "iconClass": "fas fa-envelope",
+      "newTab": false,
+      "noPrint": false
+    },
+    {
+      "href": "https://github.com/seu-usuario",
+      "label": "github.com/seu-usuario",
+      "iconClass": "fab fa-github",
+      "newTab": true,
+      "noPrint": false
+    }
+  ],
+  "tech_stack": {
+    "backend": {
+      "title": {
+        "pt": "Backend / Core",
+        "en": "Backend / Core"
+      },
+      "items": [
+        "PHP",
+        "Laravel",
+        "MySQL"
+      ]
+    },
+    "frontend": {
+      "title": {
+        "pt": "Frontend / UX",
+        "en": "Frontend / UX"
+      },
+      "items": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    "devops": {
+      "title": {
+        "pt": "Infraestrutura / DevOps",
+        "en": "Infrastructure / DevOps"
+      },
+      "items": [
+        "Docker",
+        "Linux",
+        "CI/CD"
+      ]
+    }
+  }
+}

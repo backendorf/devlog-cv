@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sources.schema.json",
+  "title": "Fontes de coleta (private/sources.json)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["name", "token_secret"],
+    "additionalProperties": false,
+    "properties": {
+      "name": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "token_secret": { "type": "string", "pattern": "^GH_TOKEN_[A-Z0-9_]+$" },
+      "author": { "type": "string", "minLength": 1, "description": "Opcional: sem ele, usa o login do dono do token" },
+      "token_expires": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+    }
+  }
+}

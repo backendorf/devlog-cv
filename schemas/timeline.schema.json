@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "timeline.schema.json",
+  "title": "Timeline (fonte única de cursos, certificações e marcos)",
+  "type": "object",
+  "required": ["events"],
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "date", "type", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "precision": { "enum": ["year", "month"] },
+          "type": { "enum": ["career", "certificate", "course", "event", "video"] },
+          "title": { "$ref": "i18n.schema.json" },
+          "description": { "$ref": "i18n.schema.json" },
+          "issuer": { "type": "string", "minLength": 1 },
+          "hours": { "type": "number", "exclusiveMinimum": 0 },
+          "credential_id": { "type": "string", "minLength": 1 },
+          "link": { "type": "string", "pattern": "^https://" },
+          "image": { "type": "string", "pattern": "^pub/img/certs/[a-z0-9._-]+\\.(webp|png|jpg)$" },
+          "skills": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "uniqueItems": true },
+          "show_in": { "type": "array", "items": { "enum": ["cv", "ats", "timeline"] }, "minItems": 1, "uniqueItems": true },
+          "relevance": { "enum": [1, 2, 3] }
+        }
+      }
+    }
+  }
+}

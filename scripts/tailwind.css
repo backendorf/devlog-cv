@@ -1,0 +1,12 @@
+/* Entrada de pub/css/tailwind.css (scripts/assets.sh). O caminho da fonte é relativo à saída. */
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/inter-latin.woff2) format('woff2');
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

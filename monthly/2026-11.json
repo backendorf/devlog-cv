@@ -1,0 +1,28 @@
+{
+  "month": "2026-11",
+  "projects": [
+    "API de Pedidos"
+  ],
+  "skills": [
+    "ci-cd",
+    "docker",
+    "php"
+  ],
+  "new_skills": [
+    "ci-cd",
+    "docker"
+  ],
+  "project_skills": {
+    "API de Pedidos": [
+      "ci-cd",
+      "docker",
+      "php"
+    ]
+  },
+  "project_summaries": {
+    "API de Pedidos": {
+      "pt": "Publicação automatizada, com testes antes de cada versão.",
+      "en": "Automated releases, with tests before each version."
+    }
+  }
+}

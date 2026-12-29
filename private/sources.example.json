@@ -1,0 +1,7 @@
+[
+  {
+    "name": "empresa-exemplo",
+    "token_secret": "GH_TOKEN_EMPRESA_EXEMPLO",
+    "token_expires": "2027-06-30"
+  }
+]

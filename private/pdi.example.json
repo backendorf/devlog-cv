@@ -1,0 +1,23 @@
+{
+  "updated": "2026-12-18",
+  "goals": [
+    {
+      "id": "decisoes-arquitetura",
+      "goal": "Liderar decisões de arquitetura e registrá-las (ADR) no projeto principal",
+      "evidence": "ADR escrita ou decisão defendida em revisão",
+      "until": "2027-06"
+    },
+    {
+      "id": "agentes-ia",
+      "goal": "Levar desenvolvimento com agentes de IA para o fluxo do time",
+      "evidence": "fluxo usado por outra pessoa do time",
+      "until": "2027-03"
+    },
+    {
+      "id": "ingles-tecnico",
+      "goal": "Conduzir conversa técnica em inglês com segurança",
+      "evidence": "reunião, apresentação ou entrevista em inglês",
+      "until": "2027-06"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+# Coleta retroativa (docs/automacao.md). Só manual. Frentes de trabalho com Gemini (scripts/ai_summary.py).
+# Gera os meses do mais antigo para o mais novo, com "backfill": true, sem campos humanos e sem
+# autoavaliações, e abre um único PR. No máximo 4 meses por execução (cota da IA, tempo e tamanho do PR).
+name: Coleta retroativa
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "Mês inicial (AAAA-MM)"
+        required: true
+      to:
+        description: "Mês final (AAAA-MM; no máximo 4 meses a partir do inicial)"
+        required: true
+      force:
+        description: "Refazer meses já prontos (relatório completo e IA ok)"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Só mostrar o relatório no log, sem IA, commit nem PR"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: monthly-report # mesmo grupo do mensal: nunca os dois ao mesmo tempo
+  cancel-in-progress: false
+
+jobs:
+  retroativo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Coleta
+        env:
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+          GITHUB_TOKEN: ${{ github.token }} # confirma que o repo é privado
+          # Dry-run não chama a IA: serve para conferir a coleta sem gastar cota.
+          GOOGLE_API_KEY: ${{ inputs.dry_run != true && secrets.GOOGLE_API_KEY || '' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || secrets.GEMINI_MODEL }}
+          GEMINI_SUMMARY_MODEL: ${{ vars.GEMINI_SUMMARY_MODEL }}
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          for m in "$FROM" "$TO"; do [[ "$m" =~ ^[0-9]{4}-[0-9]{2}$ ]] || { echo "Mês inválido"; exit 1; }; done
+          args=(--from "$FROM" --to "$TO" --backfill)
+          [ "${DRY_RUN:-false}" = "true" ] && args+=(--dry-run)
+          [ "${FORCE:-false}" = "true" ] && args+=(--force)
+          python scripts/monthly.py "${args[@]}"
+      - name: Validação e trava de privacidade
+        run: |
+          python -m pytest -q tests
+          bash scripts/build.sh
+          python scripts/validate.py --dist dist
+      - name: PR para revisão
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: |
+          scripts/open_pr.sh "backfill/$FROM-$TO" "Coleta retroativa $FROM a $TO" "Relatórios retroativos gerados automaticamente; frentes de trabalho agrupadas por IA, revisar.
+
+          Só inclui o que os tokens atuais ainda acessam: fontes marcadas como incompletas não significam baixa atividade.
+          Conferir que monthly/ (público) só tem nomes de projeto que podem ir ao site."

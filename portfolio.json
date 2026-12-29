@@ -1,0 +1,83 @@
+{
+  "email": "marina@example.com",
+  "sections": [
+    {
+      "id": "horizonte",
+      "title": {
+        "pt": "Horizonte Software",
+        "en": "Horizonte Software"
+      },
+      "intro": {
+        "pt": "Projetos fictícios, para mostrar o formato da página.",
+        "en": "Fictional projects, to show how the page works."
+      },
+      "cases": [
+        {
+          "name": "Loja Aurora",
+          "context": {
+            "pt": "Loja virtual com catálogo, carrinho e checkout.",
+            "en": "Online store with catalog, cart and checkout."
+          },
+          "points": [
+            {
+              "pt": "Busca com filtros por categoria e preço.",
+              "en": "Search with category and price filters."
+            },
+            {
+              "pt": "Checkout em uma página.",
+              "en": "One-page checkout."
+            }
+          ],
+          "image": "./pub/img/loja-aurora.webp"
+        },
+        {
+          "name": "API de Pedidos",
+          "context": {
+            "pt": "API usada pela loja e pelo aplicativo.",
+            "en": "API used by the store and the app."
+          },
+          "points": [
+            {
+              "pt": "Consulta e cancelamento de pedidos.",
+              "en": "Order lookup and cancellation."
+            },
+            {
+              "pt": "Documentação gerada a partir do código.",
+              "en": "Documentation generated from code."
+            }
+          ],
+          "image": "./pub/img/api-pedidos.webp"
+        },
+        {
+          "name": "Painel de Entregas",
+          "text": {
+            "pt": "Mapa com as entregas do dia.",
+            "en": "Map with the deliveries of the day."
+          },
+          "period": [
+            "2024-02",
+            "2024-06"
+          ],
+          "image": "./pub/img/painel-entregas.webp"
+        }
+      ]
+    },
+    {
+      "id": "farol",
+      "title": {
+        "pt": "Agência Farol",
+        "en": "Agência Farol"
+      },
+      "rows": [
+        {
+          "name": "Sites institucionais",
+          "nameEn": "Company websites",
+          "text": {
+            "pt": "Projeto sem foto aparece em colunas de texto.",
+            "en": "A project without a picture appears in text columns."
+          }
+        }
+      ]
+    }
+  ]
+}

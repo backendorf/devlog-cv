@@ -1,0 +1,5 @@
+# Dependências dos scripts de validação e dos ciclos (versões fixadas).
+jsonschema==4.26.0
+referencing==0.37.0
+requests==2.34.2
+pytest==9.1.1

@@ -1,0 +1,48 @@
+# Gera o CSS do Tailwind e as cópias do Alpine e da fonte quando uma página muda (docs/automacao.md).
+# Em branch, o commit vai para a própria branch. Na main, abre um PR.
+name: Atualizar CSS e bibliotecas
+
+on:
+  push:
+    paths: ["*.html", package.json, package-lock.json, scripts/assets.sh, scripts/tailwind.css, scripts/tailwind.config.js, .github/workflows/assets.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # dispara a validação: commit feito pelo GITHUB_TOKEN não dispara workflows
+
+concurrency:
+  group: assets-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  assets:
+    name: Gerar e gravar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.ref_name }}
+      PR_PATHS: pub/css/tailwind.css pub/js pub/fonts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund && npm run assets
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: Gravar, se mudou
+        run: |
+          if [ -z "$(git status --porcelain -- $PR_PATHS)" ]; then echo "Nada a atualizar."; exit 0; fi
+          if [ "$BRANCH" = main ]; then
+            bash scripts/open_pr.sh automacao/assets "Atualiza CSS e bibliotecas do site" "Gerado por assets.yml depois de mudança nas páginas."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- $PR_PATHS
+          git commit -m "Atualiza CSS e bibliotecas do site"
+          git push origin "HEAD:refs/heads/$BRANCH"
+          gh workflow run validate.yml --ref "$BRANCH"
