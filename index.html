@@ -81,6 +81,10 @@ section { margin-top: var(--gap); }
 .group dt { font-weight: 700; }
 .group dd { margin: .15rem 0 0; font-size: 1rem; }
 
+.asks { list-style: none; padding: 0; margin-block: 1.5rem; }
+.asks li { border-top: 1px solid var(--line); padding-block: .8rem; color: var(--ink); font-size: 1.1875rem; font-weight: 600; }
+.asks li:last-child { border-bottom: 1px solid var(--line); }
+
 .start { background: var(--private); color: var(--on-private); padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .start h2 { color: #fff; }
 .start a { color: #fff; }
@@ -215,6 +219,19 @@ footer { padding-block: 2.5rem; }
         <div><dt>Estilo em dia</dt><dd>Mudou uma página? O CSS é gerado de novo e gravado na sua branch.</dd></div>
         <div><dt>Pronto para agentes de IA</dt><dd>As regras do projeto estão em um AGENTS.md, para o agente que você usar respeitar os mesmos limites.</dd></div>
       </dl>
+    </div>
+  </section>
+
+  <section class="wrap month">
+    <h2>Se preferir, conduza tudo pelo Claude</h2>
+    <div>
+      <p>As rotinas rodam sozinhas no GitHub Actions. O resto dá para pedir em uma conversa com o Claude Code, conectado ao seu repositório: editar os dados, iniciar uma rotina, conferir o resultado e abrir o pull request.</p>
+      <ul class="asks">
+        <li>“Adicione este certificado na timeline”</li>
+        <li>“Rode o relatório de novembro e me diga o que revisar”</li>
+        <li>“Gere o PDF do meu CV para esta vaga”</li>
+      </ul>
+      <p>É opcional, e o merge continua sendo seu.</p>
     </div>
   </section>
 
