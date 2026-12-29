@@ -11,7 +11,7 @@
 <link rel="preload" href="schibsted.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: Schibsted; src: url(schibsted.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
-:root { --ink: #14213d; --text: #42506b; --line: #d5dceb; --private: #1d2f7c; --on-private: #c9d3f7; --link: #2440b8; --gap: clamp(5rem, 11vw, 9rem); }
+:root { --ink: #0e2a1c; --text: #43564b; --line: #d3e2d8; --private: #0b3d26; --on-private: #bfe8cc; --on: #4ade80; --mark: #def5e4; --link: #0f7a3d; --gap: clamp(5rem, 11vw, 9rem); }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; }
 body { font: 400 1.0625rem/1.6 Schibsted, system-ui, sans-serif; color: var(--text); background: #fff; }
@@ -32,25 +32,27 @@ section { margin-top: var(--gap); }
 .top b { font-weight: 800; letter-spacing: -.02em; font-size: 1.2rem; }
 .top nav { display: flex; gap: 1.5rem; }
 .hero { padding-top: clamp(2.5rem, 7vw, 5.5rem); }
+.stage { position: relative; isolation: isolate; overflow: hidden; }
+.mark { position: absolute; z-index: -1; top: -5rem; right: max(-9rem, calc(50vw - 44rem)); width: 44rem; fill: var(--mark); }
 .hero .lead { max-width: 54ch; margin-top: 1.75rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
 .button { background: var(--link); color: #fff; font-weight: 650; text-decoration: none; padding: .8rem 1.4rem; border-radius: .4rem; }
 .button:hover { background: var(--private); }
 
 /* A trava: o lado azul é privado, o branco vai ao ar. */
-.gate { display: grid; grid-template-columns: 1.15fr 1fr; margin-top: clamp(3rem, 6vw, 5rem); border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
+.gate { background: #fff; display: grid; grid-template-columns: 1.15fr 1fr; margin-top: clamp(3rem, 6vw, 5rem); border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
 .gate > div { padding: clamp(1.5rem, 3vw, 2.5rem); }
 .gate .side { font-size: .95rem; margin-top: .4rem; }
 .private { background: var(--private); color: var(--on-private); }
 .private h2, .private h3, .private b { color: #fff; }
 .gate h2 { font-size: 1.5rem; max-width: none; }
-.repo { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1.25rem; padding-block: 1.1rem; border-top: 1px solid #4457a8; cursor: pointer; }
+.repo { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1.25rem; padding-block: 1.1rem; border-top: 1px solid #2b6a49; cursor: pointer; }
 .repo:first-of-type { margin-top: 1.5rem; }
 .repo b { font-weight: 650; overflow-wrap: anywhere; }
 .repo span { grid-column: 1; font-size: .95rem; }
-.repo input { appearance: none; grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 3.1rem; height: 1.75rem; border-radius: 1rem; border: 2px solid #8fa0e6; position: relative; cursor: pointer; transition: background .15s; }
-.repo input::after { content: ""; position: absolute; inset: .2rem auto .2rem .22rem; aspect-ratio: 1; border-radius: 50%; background: #8fa0e6; transition: translate .15s; }
-.repo input:checked { background: #fff; border-color: #fff; }
+.repo input { appearance: none; grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 3.1rem; height: 1.75rem; border-radius: 1rem; border: 2px solid #7fbf98; position: relative; cursor: pointer; transition: background .15s; }
+.repo input::after { content: ""; position: absolute; inset: .2rem auto .2rem .22rem; aspect-ratio: 1; border-radius: 50%; background: #7fbf98; transition: translate .15s; }
+.repo input:checked { background: var(--on); border-color: var(--on); }
 .repo input:checked::after { background: var(--private); translate: 1.3rem 0; }
 .public ul { list-style: none; padding: 0; margin-top: 1.5rem; }
 .public li { border-top: 1px solid var(--line); padding-block: 1.1rem; }
@@ -89,6 +91,7 @@ section { margin-top: var(--gap); }
 footer { padding-block: 2rem; font-size: .95rem; }
 
 @media (max-width: 48rem) {
+  .mark { width: 26rem; top: -4rem; right: -13rem; }
   .gate, .month, .group { grid-template-columns: 1fr; }
   .pages > :nth-child(1) { display: block; }
   .pages > :nth-child(1) img { margin-bottom: 1.1rem; }
@@ -99,13 +102,14 @@ footer { padding-block: 2rem; font-size: .95rem; }
 </style>
 </head>
 <body>
+<div class="stage">
+<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/></svg>
 <header class="wrap top">
   <b>DEVLOG</b>
   <nav><a href="#recursos">Recursos</a><a href="demo/">Demo</a><a href="https://github.com/backendorf/devlog-cv">GitHub</a></nav>
 </header>
 
-<main>
-  <div class="wrap hero">
+<div class="wrap hero">
     <h1>Seu trabalho no GitHub, contado mês a mês</h1>
     <p class="lead">O DEVLOG lê os seus commits e PRs, monta um relatório por mês e publica CV, portfólio e timeline em um site com senha. É um modelo aberto, que roda no GitHub e na Cloudflare, sem instalar nada.</p>
     <div class="actions">
@@ -133,7 +137,9 @@ footer { padding-block: 2rem; font-size: .95rem; }
       </div>
     </div>
   </div>
+</div>
 
+<main>
   <section class="wrap">
     <h2>Três páginas, os mesmos dados</h2>
     <div class="pages">
@@ -232,6 +238,6 @@ footer { padding-block: 2rem; font-size: .95rem; }
     </div>
   </section>
 </main>
-<footer class="wrap"><p>Código aberto, licença MIT. Desenvolvido com apoio de agentes de IA, com direção e revisão humanas.</p></footer>
+<footer class="wrap"><p>Código aberto, licença MIT. Desenvolvido com apoio de agentes de IA, com direção e revisão humanas.</p><p>Logo do Git por <a href="https://git-scm.com/downloads/logos">Jason Long</a>, licença CC BY 3.0, com a cor alterada. O DEVLOG não tem vínculo com o projeto Git.</p></footer>
 </body>
 </html>
