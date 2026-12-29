@@ -4,18 +4,15 @@ Site estático, protegido por senha. O repositório também guarda as automaçõ
 
 ## Arquitetura
 
-```text
-GitHub (tokens só de leitura)
-   │  coleta mensal (scripts/worklog.py + Gemini)
-   ▼
-private/reports/ ──── allowlist ────► monthly/ ─┐
-(completo, nunca publicado)      (mínimo)       │
-                                                ▼
-                     cv.json, timeline.json ► HTML estático
-                                                │ scripts/build.sh ► dist/
-                                                ▼
-                     Cloudflare Pages: functions/_middleware.js
-                     (lista de permissão + senha) ► visitante
+```mermaid
+flowchart TD
+    G["GitHub<br>(tokens só de leitura)"] -->|"coleta mensal + Gemini"| R["private/reports/<br>completo, nunca publicado"]
+    R -->|"allowlist"| M["monthly/<br>só o que é público"]
+    D["cv.json, timeline.json<br>e portfolio.json"] --> H["Páginas HTML"]
+    M --> H
+    H -->|"scripts/build.sh"| B["dist/"]
+    B --> C["Cloudflare Pages<br>lista de permissão + senha"]
+    C --> V["Visitante"]
 ```
 
 | Parte | Tecnologia |
