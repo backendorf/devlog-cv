@@ -72,9 +72,12 @@ section { margin-top: var(--gap); }
 .month ol { padding-left: 1.6rem; }
 .month li { padding-left: .6rem; padding-bottom: 1.75rem; }
 .month li::marker { color: var(--ink); font-weight: 750; }
-.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem clamp(2rem, 6vw, 6rem); margin-top: 2.5rem; }
-.tools dt { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
-.tools dd { margin: .35rem 0 0; max-width: 52ch; }
+.group { display: grid; grid-template-columns: 1fr 3fr; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); border-top: 1px solid var(--line); padding-block: 2.25rem; }
+.features h2 { margin-bottom: 2.5rem; }
+.group h3 { font-size: 1.5rem; letter-spacing: -.02em; }
+.group dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem clamp(1.5rem, 4vw, 3.5rem); }
+.group dt { font-weight: 700; }
+.group dd { margin: .15rem 0 0; font-size: 1rem; }
 
 .start { background: var(--private); color: var(--on-private); padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .start h2 { color: #fff; }
@@ -86,18 +89,19 @@ section { margin-top: var(--gap); }
 footer { padding-block: 2rem; font-size: .95rem; }
 
 @media (max-width: 48rem) {
-  .gate, .month, .tools { grid-template-columns: 1fr; }
+  .gate, .month, .group { grid-template-columns: 1fr; }
   .pages > :nth-child(1) { display: block; }
   .pages > :nth-child(1) img { margin-bottom: 1.1rem; }
   .pages > :nth-child(n) { grid-column: 1 / -1; }
 }
+@media (max-width: 36rem) { .group dl { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 <header class="wrap top">
   <b>DEVLOG</b>
-  <nav><a href="demo/">Demo</a><a href="https://github.com/backendorf/devlog-cv">GitHub</a></nav>
+  <nav><a href="#recursos">Recursos</a><a href="demo/">Demo</a><a href="https://github.com/backendorf/devlog-cv">GitHub</a></nav>
 </header>
 
 <main>
@@ -149,21 +153,69 @@ footer { padding-block: 2rem; font-size: .95rem; }
     </ol>
   </section>
 
-  <section class="wrap">
-    <h2>Também ajuda entre um mês e outro</h2>
-    <dl class="tools">
-      <div><dt>CV para uma vaga</dt><dd>Cole a descrição e receba um PDF com o seu CV reordenado para ela. A IA só escolhe entre o que já existe; não escreve nada novo.</dd></div>
-      <div><dt>Comparação com a vaga</dt><dd>Cada requisito é comparado com o CV e com todo o seu histórico, citando de onde veio a resposta.</dd></div>
-      <div><dt>Autoavaliação semanal</dt><dd>Toda segunda, uma issue com o que você fez na semana e perguntas ligadas às suas metas do PDI (plano de desenvolvimento individual).</dd></div>
-      <div><dt>Senha no servidor</dt><dd>Quem não tem a senha não recebe nenhum dado: nem as páginas, nem os arquivos por trás delas.</dd></div>
-    </dl>
+  <section class="wrap features" id="recursos">
+    <h2>Tudo o que vem no modelo</h2>
+    <div class="group">
+      <h3>Site</h3>
+      <dl>
+        <div><dt>CV em português e inglês</dt><dd>Tempo em cada empresa e data de atualização são calculados. O botão de PDF gera um arquivo A4.</dd></div>
+        <div><dt>Portfólio com fotos</dt><dd>Cada projeto pode ter foto, período, link e tópicos. Os que não têm foto viram uma lista de texto.</dd></div>
+        <div><dt>Timeline com filtros</dt><dd>Carreira, trabalho mensal, projetos pessoais, certificações, cursos, eventos e vídeos, também por skill. O certificado abre com um clique.</dd></div>
+        <div><dt>Link com senha</dt><dd>Mande o endereço e a senha, ou um link que já entra direto. O acesso dura 30 dias, e trocar a senha encerra todos.</dd></div>
+      </dl>
+    </div>
+    <div class="group">
+      <h3>Relatórios de trabalho</h3>
+      <dl>
+        <div><dt>Várias contas e empresas</dt><dd>Um token por conta. Repositórios repetidos são contados uma vez só.</dd></div>
+        <div><dt>Entregas, revisões e skills</dt><dd>PRs, commits e revisões agrupados por projeto, com as skills usadas e as que apareceram pela primeira vez.</dd></div>
+        <div><dt>Só o que é seu</dt><dd>Merges, bibliotecas de terceiros, lockfiles e arquivos gerados ficam fora da conta.</dd></div>
+        <div><dt>Meses passados</dt><dd>Recupere o histórico em blocos de até quatro meses. Se uma fonte falhar, o mês é marcado como incompleto.</dd></div>
+      </dl>
+    </div>
+    <div class="group">
+      <h3>Vagas</h3>
+      <dl>
+        <div><dt>CV para uma vaga</dt><dd>Cole a descrição e receba um PDF, em português ou inglês, com palavras-chave, tópicos e cursos na ordem que interessa àquela vaga.</dd></div>
+        <div><dt>Comparação por requisito</dt><dd>Cada exigência é comparada com o CV e com todo o seu histórico, citando a origem. Mostra também o que você já fez e o CV não conta.</dd></div>
+        <div><dt>Leitura por ATS</dt><dd>Todo PR confere se o conteúdo do CV aparece como texto para os sistemas de recrutamento.</dd></div>
+        <div><dt>Sem invenção</dt><dd>A IA só escolhe entre o que já existe. Ela não escreve o seu CV nem dá uma nota geral.</dd></div>
+      </dl>
+    </div>
+    <div class="group">
+      <h3>PDI e autoavaliação</h3>
+      <dl>
+        <div><dt>Metas</dt><dd>Cada meta do seu plano de desenvolvimento tem prazo, evidência esperada e uma pergunta própria.</dd></div>
+        <div><dt>Pergunta da semana</dt><dd>Toda segunda, uma issue traz o que você fez, as perguntas das metas mais próximas e o compromisso que você assumiu na semana anterior.</dd></div>
+        <div><dt>Suas palavras</dt><dd>As respostas entram no relatório do mês exatamente como você escreveu.</dd></div>
+        <div><dt>Avisos</dt><dd>A issue avisa quando um token vai expirar, uma fonte falhou ou o CV ficou desatualizado.</dd></div>
+      </dl>
+    </div>
+    <div class="group">
+      <h3>Privacidade</h3>
+      <dl>
+        <div><dt>Nada sai sem liberação</dt><dd>Projeto fora da sua lista fica só no relatório privado. Arquivo fora da lista de publicação não é servido.</dd></div>
+        <div><dt>Senha no servidor</dt><dd>Quem não tem a senha não recebe nem as páginas nem os dados por trás delas.</dd></div>
+        <div><dt>Sem textos originais</dt><dd>Títulos, descrições e links de PRs não são gravados. O conteúdo dos arquivos de clientes não vai para a IA.</dd></div>
+        <div><dt>Trava automática</dt><dd>Todo PR é verificado em busca de dados que não poderiam ir ao ar.</dd></div>
+      </dl>
+    </div>
+    <div class="group">
+      <h3>Manutenção</h3>
+      <dl>
+        <div><dt>Tudo pelo navegador</dt><dd>Edite os textos no próprio GitHub. Cada PR ganha uma prévia na Cloudflare, com a mesma senha.</dd></div>
+        <div><dt>Dados conferidos</dt><dd>Formato, datas, skills e imagens são validados antes do merge.</dd></div>
+        <div><dt>Estilo em dia</dt><dd>Mudou uma página? O CSS é gerado de novo e gravado na sua branch.</dd></div>
+        <div><dt>Pronto para agentes de IA</dt><dd>As regras do projeto estão em um AGENTS.md, para o agente que você usar respeitar os mesmos limites.</dd></div>
+      </dl>
+    </div>
   </section>
 
   <section class="wrap month">
     <h2>O que você precisa saber antes</h2>
     <div>
       <p>O histórico de trabalho costuma vir de repositórios de clientes. Por isso, a sua cópia precisa ser privada, e a coleta se recusa a rodar em repositório público.</p>
-      <p style="margin-top:1rem">Para escrever os textos, títulos e descrições de PRs são enviados ao Gemini, sem e-mails, telefones e links. Colete só o que você tem autorização para usar.</p>
+      <p style="margin-top:1rem">Para escrever os resumos, o Gemini recebe títulos e descrições de PRs, mensagens de commit e nomes de arquivos. E-mails, telefones e links saem antes, mas nomes de pessoas não são detectados. Colete só o que você tem autorização para usar.</p>
     </div>
   </section>
 
